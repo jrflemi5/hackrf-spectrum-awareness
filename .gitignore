@@ -1,0 +1,35 @@
+# Machine-specific config (HackRF serial, local paths): kept local only
+config.local.json
+
+# Captures
+recordings/
+*.iq
+*.cs8
+*.cu8
+*.raw
+*.log
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# OS / editor
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+
+# Per-radio spur calibration (specific to this HackRF)
+calibration/
+
+# Swarm runtime data (notebook, audit log, spend) and local overrides
+swarm/data/
+swarm/data-dryrun/
+swarm/config.local.json
+
+# Experimental agent swarm: kept local, not part of the public release
+swarm/
+run_swarm.ps1
+tests/test_swarm.py

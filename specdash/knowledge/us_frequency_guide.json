@@ -1,0 +1,1355 @@
+{
+ "_about": "Plain-language frequency guide used to identify signals. US allocations. Frequencies in MHz, widths in kHz. behavior: continuous (always on), intermittent (on and off), bursty (brief bursts). merge: treat all activity in the band as one entry (for hopping/bursty devices). Edit freely; 'local' entries override general ones. raster_khz: the band's channel spacing (evenly spaced real stations on it are not an electrical-noise comb). channel_grid_mhz: [first channel's lower edge, channel width]; wide blocks of adjacent occupied channels are split on this grid.",
+ "categories": {
+  "alert": {
+   "label": "Alerts",
+   "color": "#ff5d5d"
+  },
+  "broadcast": {
+   "label": "Broadcast radio & TV",
+   "color": "#ffb347"
+  },
+  "cellular": {
+   "label": "Cell phones & towers",
+   "color": "#3fd0c9"
+  },
+  "aviation": {
+   "label": "Aviation",
+   "color": "#7fb3ff"
+  },
+  "navigation": {
+   "label": "GPS & navigation",
+   "color": "#5fe08a"
+  },
+  "wireless": {
+   "label": "Wi-Fi, Bluetooth & gadgets",
+   "color": "#c792ea"
+  },
+  "twoway": {
+   "label": "Two-way radio",
+   "color": "#f78c6c"
+  },
+  "satellite": {
+   "label": "Satellite",
+   "color": "#89ddff"
+  },
+  "radar": {
+   "label": "Radar",
+   "color": "#ff8fb3"
+  },
+  "weather": {
+   "label": "Weather",
+   "color": "#82aaff"
+  },
+  "amateur": {
+   "label": "Ham radio",
+   "color": "#c3e88d"
+  },
+  "noise": {
+   "label": "Local electrical noise",
+   "color": "#c9a26b"
+  },
+  "unknown": {
+   "label": "Unidentified",
+   "color": "#8a9aa5"
+  }
+ },
+ "local": [
+  {
+   "id": "kiwa_twr",
+   "f": 119.9,
+   "tol_khz": 15,
+   "name": "Gateway Airport tower (KIWA)",
+   "category": "aviation",
+   "desc": "Air traffic control at Phoenix-Mesa Gateway Airport talking to pilots."
+  },
+  {
+   "id": "phx_app",
+   "f": 125.5,
+   "tol_khz": 15,
+   "name": "Phoenix Approach control",
+   "category": "aviation",
+   "desc": "Controllers guiding planes into and out of the Phoenix area."
+  },
+  {
+   "id": "aprs",
+   "f": 144.39,
+   "tol_khz": 15,
+   "name": "APRS packet radio",
+   "category": "amateur",
+   "desc": "Ham radio operators and weather stations broadcasting short digital position and weather reports."
+  },
+  {
+   "id": "noaa_wx",
+   "f": 162.475,
+   "tol_khz": 15,
+   "name": "NOAA Weather Radio",
+   "category": "weather",
+   "desc": "The National Weather Service's 24/7 weather broadcast, including emergency alerts."
+  }
+ ],
+ "entries": [
+  {
+   "id": "am",
+   "lo": 0.53,
+   "hi": 1.7,
+   "short": "AM radio",
+   "overlay": true,
+   "name": "AM radio station",
+   "category": "broadcast",
+   "bw_khz": [
+    5,
+    20
+   ],
+   "behavior": [
+    "continuous"
+   ],
+   "desc": "An AM radio station: talk, sports and news. AM signals travel far, especially at night."
+  },
+  {
+   "id": "cb",
+   "lo": 26.96,
+   "hi": 27.41,
+   "short": "CB",
+   "overlay": true,
+   "name": "CB radio",
+   "category": "twoway",
+   "bw_khz": [
+    5,
+    15
+   ],
+   "behavior": [
+    "intermittent",
+    "bursty"
+   ],
+   "desc": "Citizens Band radio, used by truckers and hobbyists. Anyone can use it without a license."
+  },
+  {
+   "id": "tv_vhf_lo",
+   "lo": 54,
+   "hi": 88,
+   "short": "TV (VHF)",
+   "overlay": true,
+   "name": "Over-the-air TV station (RF channel {tv})",
+   "category": "broadcast",
+   "bw_khz": [
+    4000,
+    7000
+   ],
+   "behavior": [
+    "continuous"
+   ],
+   "desc": "A digital TV station you could pick up with an antenna. Each station fills a 6 MHz-wide slot.",
+   "raster_khz": 6000
+  },
+  {
+   "id": "fm",
+   "lo": 87.8,
+   "hi": 108,
+   "short": "FM radio",
+   "overlay": true,
+   "name": "FM radio station {fm}",
+   "category": "broadcast",
+   "bw_khz": [
+    100,
+    400
+   ],
+   "behavior": [
+    "continuous"
+   ],
+   "desc": "An FM music or talk station, the same thing your car radio plays. Always on, so it shows as a steady peak.",
+   "raster_khz": 200
+  },
+  {
+   "id": "vor",
+   "lo": 108,
+   "hi": 117.975,
+   "short": "Nav beacons",
+   "overlay": true,
+   "name": "Aircraft navigation beacon",
+   "category": "aviation",
+   "bw_khz": [
+    5,
+    40
+   ],
+   "behavior": [
+    "continuous"
+   ],
+   "desc": "A ground beacon (VOR or ILS) that planes use to find their direction or line up with a runway. Always on."
+  },
+  {
+   "id": "airband",
+   "lo": 117.975,
+   "hi": 137,
+   "short": "Air traffic",
+   "overlay": true,
+   "name": "Air traffic control radio ({mhz})",
+   "category": "aviation",
+   "bw_khz": [
+    3,
+    25
+   ],
+   "behavior": [
+    "intermittent",
+    "bursty"
+   ],
+   "desc": "Voice radio between pilots and controllers. It's only on while someone is talking, so it flickers.",
+   "raster_khz": 25
+  },
+  {
+   "id": "guard",
+   "lo": 121.45,
+   "hi": 121.55,
+   "weight": 0.65,
+   "name": "Aviation emergency channel (121.5)",
+   "category": "aviation",
+   "bw_khz": [
+    3,
+    25
+   ],
+   "behavior": [
+    "bursty",
+    "intermittent"
+   ],
+   "alert_if": "continuous",
+   "alert": "A steady signal on 121.5 MHz can be an emergency locator beacon from a downed aircraft, or an accidental test.",
+   "desc": "The emergency frequency every aircraft listens to. Normally quiet.",
+   "raster_khz": 25
+  },
+  {
+   "id": "noaa_sat",
+   "lo": 137,
+   "hi": 138,
+   "short": "Wx sats",
+   "overlay": true,
+   "name": "Weather satellite pass",
+   "category": "weather",
+   "bw_khz": [
+    20,
+    150
+   ],
+   "behavior": [
+    "intermittent",
+    "continuous"
+   ],
+   "desc": "A polar-orbiting weather satellite sending cloud pictures as it passes overhead. Lasts about 10–15 minutes."
+  },
+  {
+   "id": "ham2m",
+   "lo": 144,
+   "hi": 148,
+   "short": "Ham 2m",
+   "overlay": true,
+   "name": "Ham radio (2 meter band)",
+   "category": "amateur",
+   "bw_khz": [
+    3,
+    25
+   ],
+   "behavior": [
+    "intermittent",
+    "bursty"
+   ],
+   "desc": "Licensed amateur radio operators chatting or relaying through local repeaters.",
+   "raster_khz": 12.5
+  },
+  {
+   "id": "vhf_lmr",
+   "lo": 148,
+   "hi": 174,
+   "short": "VHF two-way",
+   "overlay": true,
+   "weight": 0.45,
+   "name": "Two-way radio (VHF)",
+   "category": "twoway",
+   "bw_khz": [
+    3,
+    30
+   ],
+   "behavior": [
+    "intermittent",
+    "bursty"
+   ],
+   "desc": "Business, utility, railroad or public-safety radios. Push-to-talk, so it comes and goes.",
+   "raster_khz": 12.5
+  },
+  {
+   "id": "noaa_wx_band",
+   "lo": 162.39,
+   "hi": 162.56,
+   "weight": 0.65,
+   "name": "NOAA Weather Radio",
+   "category": "weather",
+   "bw_khz": [
+    5,
+    30
+   ],
+   "behavior": [
+    "continuous"
+   ],
+   "desc": "The National Weather Service's 24/7 weather broadcast, including emergency alerts."
+  },
+  {
+   "id": "tv_vhf_hi",
+   "lo": 174,
+   "hi": 216,
+   "short": "TV (VHF)",
+   "overlay": true,
+   "name": "Over-the-air TV station (RF channel {tv})",
+   "category": "broadcast",
+   "bw_khz": [
+    4000,
+    7000
+   ],
+   "behavior": [
+    "continuous"
+   ],
+   "desc": "A digital TV station you could pick up with an antenna. Each station fills a 6 MHz-wide slot.",
+   "raster_khz": 6000,
+   "channel_grid_mhz": [
+    174,
+    6
+   ]
+  },
+  {
+   "id": "mil_air",
+   "lo": 225,
+   "hi": 400,
+   "short": "Military air",
+   "overlay": true,
+   "weight": 0.4,
+   "name": "Military aviation radio",
+   "category": "aviation",
+   "bw_khz": [
+    3,
+    30
+   ],
+   "behavior": [
+    "intermittent",
+    "bursty"
+   ],
+   "desc": "Military aircraft and bases use this band for voice. Luke AFB and Davis-Monthan are in the region."
+  },
+  {
+   "id": "keyfob",
+   "lo": 314.5,
+   "hi": 315.5,
+   "merge": true,
+   "weight": 0.6,
+   "name": "Key fobs, garage remotes & tire sensors (315)",
+   "category": "wireless",
+   "bw_khz": [
+    5,
+    400
+   ],
+   "behavior": [
+    "bursty"
+   ],
+   "desc": "Car key fobs, garage door openers and tire-pressure sensors send short bursts here when used."
+  },
+  {
+   "id": "epirb",
+   "lo": 405.9,
+   "hi": 406.2,
+   "weight": 0.7,
+   "name": "406 MHz distress beacon",
+   "category": "navigation",
+   "bw_khz": [
+    1,
+    30
+   ],
+   "behavior": [
+    "bursty"
+   ],
+   "alert": "406 MHz is reserved for emergency distress beacons. Activity here can be a real distress beacon or a test.",
+   "desc": "Personal and aircraft emergency beacons that alert search-and-rescue satellites."
+  },
+  {
+   "id": "ham70",
+   "lo": 420,
+   "hi": 450,
+   "short": "Ham 70cm",
+   "overlay": true,
+   "weight": 0.45,
+   "name": "Ham radio (70 cm band)",
+   "category": "amateur",
+   "bw_khz": [
+    3,
+    30
+   ],
+   "behavior": [
+    "intermittent",
+    "bursty"
+   ],
+   "desc": "Licensed amateur radio operators chatting or relaying through local repeaters.",
+   "raster_khz": 12.5
+  },
+  {
+   "id": "ism433",
+   "lo": 433.05,
+   "hi": 434.79,
+   "merge": true,
+   "weight": 0.6,
+   "name": "Wireless sensors & remotes (433)",
+   "category": "wireless",
+   "bw_khz": [
+    5,
+    500
+   ],
+   "behavior": [
+    "bursty"
+   ],
+   "desc": "Home weather stations, doorbells and remote-control gadgets send short bursts here."
+  },
+  {
+   "id": "uhf_lmr",
+   "lo": 450,
+   "hi": 470,
+   "short": "UHF two-way",
+   "overlay": true,
+   "weight": 0.45,
+   "name": "Two-way radio (UHF)",
+   "category": "twoway",
+   "bw_khz": [
+    3,
+    30
+   ],
+   "behavior": [
+    "intermittent",
+    "bursty"
+   ],
+   "desc": "Business radios at stores, schools, construction sites and security teams. Push-to-talk.",
+   "raster_khz": 12.5
+  },
+  {
+   "id": "frs",
+   "lo": 462.5,
+   "hi": 467.75,
+   "weight": 0.6,
+   "name": "Walkie-talkies (FRS/GMRS)",
+   "category": "twoway",
+   "bw_khz": [
+    3,
+    30
+   ],
+   "behavior": [
+    "intermittent",
+    "bursty"
+   ],
+   "desc": "Consumer walkie-talkies from the sporting-goods store. Families, hikers, events.",
+   "raster_khz": 12.5
+  },
+  {
+   "id": "tv_uhf",
+   "lo": 470,
+   "hi": 608,
+   "short": "TV (UHF)",
+   "overlay": true,
+   "name": "Over-the-air TV station (RF channel {tv})",
+   "category": "broadcast",
+   "bw_khz": [
+    4000,
+    7000
+   ],
+   "behavior": [
+    "continuous"
+   ],
+   "desc": "A digital TV station you could pick up with an antenna. Phoenix's stations broadcast from South Mountain.",
+   "raster_khz": 6000,
+   "channel_grid_mhz": [
+    470,
+    6
+   ]
+  },
+  {
+   "id": "cell600_dl",
+   "lo": 617,
+   "hi": 652,
+   "short": "Cell 600",
+   "overlay": true,
+   "name": "Cell tower (600 MHz band)",
+   "category": "cellular",
+   "bw_khz": [
+    3000,
+    40000
+   ],
+   "behavior": [
+    "continuous"
+   ],
+   "desc": "A nearby cell tower's downlink. Towers transmit all the time, so it shows as a solid block."
+  },
+  {
+   "id": "cell600_ul",
+   "lo": 663,
+   "hi": 698,
+   "weight": 0.45,
+   "name": "Phones talking to towers (600 MHz)",
+   "category": "cellular",
+   "bw_khz": [
+    100,
+    20000
+   ],
+   "behavior": [
+    "intermittent",
+    "bursty"
+   ],
+   "desc": "The phone-to-tower direction. Phones only transmit while in use, so it's patchy."
+  },
+  {
+   "id": "cell700_ul_a",
+   "lo": 698,
+   "hi": 716,
+   "weight": 0.45,
+   "name": "Phones talking to towers (700 MHz)",
+   "category": "cellular",
+   "bw_khz": [
+    100,
+    20000
+   ],
+   "behavior": [
+    "intermittent",
+    "bursty"
+   ],
+   "desc": "The phone-to-tower direction. Phones only transmit while in use, so it's patchy."
+  },
+  {
+   "id": "cell700_dl",
+   "lo": 728,
+   "hi": 768,
+   "short": "Cell 700",
+   "overlay": true,
+   "name": "Cell tower (700 MHz band)",
+   "category": "cellular",
+   "bw_khz": [
+    3000,
+    40000
+   ],
+   "behavior": [
+    "continuous"
+   ],
+   "desc": "A nearby cell tower's downlink. 758–768 MHz is FirstNet, the network reserved for first responders."
+  },
+  {
+   "id": "cell700_ul_c",
+   "lo": 776,
+   "hi": 798,
+   "weight": 0.45,
+   "name": "Phones talking to towers (700 MHz)",
+   "category": "cellular",
+   "bw_khz": [
+    100,
+    20000
+   ],
+   "behavior": [
+    "intermittent",
+    "bursty"
+   ],
+   "desc": "The phone-to-tower direction. Phones only transmit while in use, so it's patchy."
+  },
+  {
+   "id": "ps800",
+   "lo": 806,
+   "hi": 824,
+   "short": "Public safety",
+   "overlay": true,
+   "weight": 0.5,
+   "name": "Public-safety radio (800 MHz)",
+   "category": "twoway",
+   "bw_khz": [
+    5,
+    40
+   ],
+   "behavior": [
+    "intermittent",
+    "bursty",
+    "continuous"
+   ],
+   "desc": "Police, fire and city radio systems. Mostly digital and often encrypted; control channels stay on constantly."
+  },
+  {
+   "id": "cell850_ul",
+   "lo": 824,
+   "hi": 849,
+   "weight": 0.45,
+   "name": "Phones talking to towers (850 MHz)",
+   "category": "cellular",
+   "bw_khz": [
+    100,
+    20000
+   ],
+   "behavior": [
+    "intermittent",
+    "bursty"
+   ],
+   "desc": "The phone-to-tower direction. Phones only transmit while in use, so it's patchy."
+  },
+  {
+   "id": "ps851",
+   "lo": 851,
+   "hi": 869,
+   "weight": 0.5,
+   "name": "Public-safety radio (800 MHz)",
+   "category": "twoway",
+   "bw_khz": [
+    5,
+    40
+   ],
+   "behavior": [
+    "intermittent",
+    "bursty",
+    "continuous"
+   ],
+   "desc": "Police, fire and city radio systems. Mostly digital and often encrypted; control channels stay on constantly."
+  },
+  {
+   "id": "cell850_dl",
+   "lo": 869,
+   "hi": 894,
+   "short": "Cell 850",
+   "overlay": true,
+   "name": "Cell tower (850 MHz band)",
+   "category": "cellular",
+   "bw_khz": [
+    3000,
+    30000
+   ],
+   "behavior": [
+    "continuous"
+   ],
+   "desc": "A nearby cell tower's downlink, one of the oldest cellular bands still in use."
+  },
+  {
+   "id": "ism915",
+   "lo": 902,
+   "hi": 928,
+   "short": "ISM 915",
+   "overlay": true,
+   "merge": true,
+   "name": "Smart meters & IoT devices (915)",
+   "category": "wireless",
+   "bw_khz": [
+    10,
+    2000
+   ],
+   "behavior": [
+    "bursty",
+    "intermittent",
+    "continuous"
+   ],
+   "desc": "Smart utility meters, LoRa sensors, baby monitors and cordless gadgets. They hop around in short bursts."
+  },
+  {
+   "id": "dme",
+   "lo": 960,
+   "hi": 1215,
+   "short": "Aero nav",
+   "overlay": true,
+   "weight": 0.4,
+   "name": "Aircraft navigation pulses (DME)",
+   "category": "aviation",
+   "bw_khz": [
+    100,
+    3000
+   ],
+   "behavior": [
+    "intermittent",
+    "continuous",
+    "bursty"
+   ],
+   "desc": "Distance-measuring equipment. Planes ping ground stations and time the reply to work out how far away they are."
+  },
+  {
+   "id": "ssr1030",
+   "lo": 1028,
+   "hi": 1032,
+   "weight": 0.65,
+   "merge": true,
+   "name": "Radar asking planes to identify (1030)",
+   "category": "radar",
+   "bw_khz": [
+    100,
+    5000
+   ],
+   "behavior": [
+    "bursty",
+    "intermittent"
+   ],
+   "desc": "Ground radar and other aircraft 'interrogating' nearby planes, which answer on 1090 MHz."
+  },
+  {
+   "id": "adsb",
+   "lo": 1087,
+   "hi": 1093,
+   "weight": 0.7,
+   "merge": true,
+   "name": "Aircraft transponders / ADS-B (1090)",
+   "category": "aviation",
+   "bw_khz": [
+    100,
+    5000
+   ],
+   "behavior": [
+    "bursty",
+    "intermittent",
+    "continuous"
+   ],
+   "desc": "Planes broadcasting who and where they are. This is what flight-tracking apps use (and what your ADS-B tracker decodes)."
+  },
+  {
+   "id": "gps_l5",
+   "lo": 1164,
+   "hi": 1189,
+   "short": "GPS L5",
+   "overlay": true,
+   "weight": 0.6,
+   "name": "Signal in GPS band (L5)",
+   "category": "navigation",
+   "alert": "Possible GPS interference. Real GPS signals are too weak to show up on this display, so a steady visible signal in a GPS band is worth investigating. Zoom in to confirm; if it disappears, it was a receiver artifact.",
+   "note": "Genuine GPS is below the noise floor, so a visible signal here is something else: a jammer, a faulty device, or a test transmitter.",
+   "desc": "GPS satellite band. Genuine GPS sits below the noise floor, so anything visible here is not GPS."
+  },
+  {
+   "id": "gps_l2",
+   "lo": 1215,
+   "hi": 1240,
+   "short": "GPS L2",
+   "overlay": true,
+   "weight": 0.6,
+   "name": "Signal in GPS band (L2)",
+   "category": "navigation",
+   "alert": "Possible GPS interference. Real GPS signals are too weak to show up on this display, so a steady visible signal in a GPS band is worth investigating. Zoom in to confirm; if it disappears, it was a receiver artifact.",
+   "note": "Genuine GPS is below the noise floor, so a visible signal here is something else: a jammer, a faulty device, or a test transmitter.",
+   "desc": "GPS satellite band. Genuine GPS sits below the noise floor, so anything visible here is not GPS."
+  },
+  {
+   "id": "lrradar",
+   "lo": 1240,
+   "hi": 1390,
+   "short": "Air radar",
+   "overlay": true,
+   "weight": 0.4,
+   "name": "Long-range air surveillance radar",
+   "category": "radar",
+   "bw_khz": [
+    500,
+    10000
+   ],
+   "behavior": [
+    "bursty",
+    "intermittent"
+   ],
+   "desc": "Big rotating radars that track aircraft for air traffic control. They show up as pulses as the beam sweeps past."
+  },
+  {
+   "id": "inmarsat",
+   "lo": 1525,
+   "hi": 1559,
+   "short": "Sat comms",
+   "overlay": true,
+   "weight": 0.5,
+   "name": "Satellite communications (Inmarsat)",
+   "category": "satellite",
+   "bw_khz": [
+    1,
+    1000
+   ],
+   "behavior": [
+    "continuous"
+   ],
+   "desc": "Geostationary satellites relaying data and calls for ships, planes and remote sites. Needs a good sky view to see."
+  },
+  {
+   "id": "gps_l1",
+   "lo": 1559,
+   "hi": 1610,
+   "short": "GPS L1",
+   "overlay": true,
+   "weight": 0.6,
+   "name": "Signal in GPS band (L1)",
+   "category": "navigation",
+   "alert": "Possible GPS interference. Real GPS signals are too weak to show up on this display, so a steady visible signal in a GPS band is worth investigating. Zoom in to confirm; if it disappears, it was a receiver artifact.",
+   "note": "Genuine GPS is below the noise floor, so a visible signal here is something else: a jammer, a faulty device, or a test transmitter.",
+   "desc": "The main GPS band your phone and car use. Genuine GPS sits below the noise floor, so anything visible here is not GPS."
+  },
+  {
+   "id": "iridium",
+   "lo": 1616,
+   "hi": 1626.5,
+   "short": "Iridium",
+   "overlay": true,
+   "weight": 0.6,
+   "name": "Iridium satellite phones",
+   "category": "satellite",
+   "bw_khz": [
+    10,
+    500
+   ],
+   "behavior": [
+    "bursty",
+    "intermittent"
+   ],
+   "desc": "Low-orbit satellites for satellite phones and pagers. Short bursts as satellites pass overhead."
+  },
+  {
+   "id": "goes",
+   "lo": 1670,
+   "hi": 1710,
+   "weight": 0.45,
+   "name": "Weather satellite data",
+   "category": "weather",
+   "bw_khz": [
+    100,
+    10000
+   ],
+   "behavior": [
+    "continuous",
+    "intermittent"
+   ],
+   "desc": "GOES and polar weather satellites downlinking imagery and data."
+  },
+  {
+   "id": "aws_ul",
+   "lo": 1710,
+   "hi": 1780,
+   "weight": 0.45,
+   "name": "Phones talking to towers (AWS)",
+   "category": "cellular",
+   "bw_khz": [
+    100,
+    20000
+   ],
+   "behavior": [
+    "intermittent",
+    "bursty"
+   ],
+   "desc": "The phone-to-tower direction. Phones only transmit while in use, so it's patchy."
+  },
+  {
+   "id": "pcs_ul",
+   "lo": 1850,
+   "hi": 1915,
+   "weight": 0.45,
+   "name": "Phones talking to towers (PCS)",
+   "category": "cellular",
+   "bw_khz": [
+    100,
+    20000
+   ],
+   "behavior": [
+    "intermittent",
+    "bursty"
+   ],
+   "desc": "The phone-to-tower direction. Phones only transmit while in use, so it's patchy."
+  },
+  {
+   "id": "pcs_dl",
+   "lo": 1930,
+   "hi": 1995,
+   "short": "Cell PCS",
+   "overlay": true,
+   "name": "Cell tower (PCS 1900 MHz)",
+   "category": "cellular",
+   "bw_khz": [
+    3000,
+    40000
+   ],
+   "behavior": [
+    "continuous"
+   ],
+   "desc": "A nearby cell tower's downlink. Towers transmit all the time, so it shows as a solid block."
+  },
+  {
+   "id": "aws_dl",
+   "lo": 2110,
+   "hi": 2200,
+   "short": "Cell AWS",
+   "overlay": true,
+   "name": "Cell tower (AWS 2100 MHz)",
+   "category": "cellular",
+   "bw_khz": [
+    3000,
+    40000
+   ],
+   "behavior": [
+    "continuous"
+   ],
+   "desc": "A nearby cell tower's downlink. Towers transmit all the time, so it shows as a solid block."
+  },
+  {
+   "id": "sxm",
+   "lo": 2320,
+   "hi": 2345,
+   "short": "SiriusXM",
+   "overlay": true,
+   "weight": 0.6,
+   "name": "SiriusXM satellite radio",
+   "category": "satellite",
+   "bw_khz": [
+    2000,
+    25000
+   ],
+   "behavior": [
+    "continuous"
+   ],
+   "desc": "Satellite radio for cars, plus ground repeaters in cities. Always on."
+  },
+  {
+   "id": "ism24",
+   "lo": 2400,
+   "hi": 2483.5,
+   "short": "Wi-Fi 2.4",
+   "overlay": true,
+   "merge": true,
+   "name": "Wi-Fi & Bluetooth (2.4 GHz)",
+   "category": "wireless",
+   "bw_khz": [
+    500,
+    45000
+   ],
+   "behavior": [
+    "bursty",
+    "intermittent",
+    "continuous"
+   ],
+   "variants": [
+    {
+     "min_bw_khz": 12000,
+     "name": "Wi-Fi networks"
+    },
+    {
+     "max_bw_khz": 4000,
+     "name": "Bluetooth & wireless gadgets"
+    }
+   ],
+   "desc": "Home and business Wi-Fi (wide 20 MHz bursts), Bluetooth (narrow hops), and microwave ovens all share this band."
+  },
+  {
+   "id": "brs",
+   "lo": 2496,
+   "hi": 2690,
+   "short": "5G 2.5",
+   "overlay": true,
+   "name": "5G cell tower (2.5 GHz)",
+   "category": "cellular",
+   "bw_khz": [
+    10000,
+    100000
+   ],
+   "behavior": [
+    "continuous"
+   ],
+   "desc": "Mid-band 5G, which gives fast phone data in town. Always on."
+  },
+  {
+   "id": "cband_5g_a",
+   "lo": 3450,
+   "hi": 3550,
+   "short": "5G",
+   "overlay": true,
+   "name": "5G cell tower (3.45 GHz)",
+   "category": "cellular",
+   "bw_khz": [
+    10000,
+    100000
+   ],
+   "behavior": [
+    "continuous"
+   ],
+   "desc": "Mid-band 5G. Always on, wide blocks."
+  },
+  {
+   "id": "cbrs",
+   "lo": 3550,
+   "hi": 3700,
+   "short": "CBRS",
+   "overlay": true,
+   "weight": 0.5,
+   "name": "CBRS private wireless",
+   "category": "cellular",
+   "bw_khz": [
+    5000,
+    40000
+   ],
+   "behavior": [
+    "continuous",
+    "intermittent"
+   ],
+   "desc": "Shared band used for private LTE/5G networks at campuses, factories and stadiums, plus some carrier service."
+  },
+  {
+   "id": "cband_5g",
+   "lo": 3700,
+   "hi": 3980,
+   "short": "5G C-band",
+   "overlay": true,
+   "name": "5G cell tower (C-band)",
+   "category": "cellular",
+   "bw_khz": [
+    10000,
+    100000
+   ],
+   "behavior": [
+    "continuous"
+   ],
+   "desc": "Mid-band 5G from Verizon and AT&T. Always on, very wide blocks."
+  },
+  {
+   "id": "radalt",
+   "lo": 4200,
+   "hi": 4400,
+   "short": "Radar alt",
+   "overlay": true,
+   "weight": 0.5,
+   "name": "Aircraft radar altimeter",
+   "category": "radar",
+   "bw_khz": [
+    10000,
+    200000
+   ],
+   "behavior": [
+    "continuous",
+    "intermittent"
+   ],
+   "desc": "Planes measure their height above the ground with this. Usually only seen near airports or under flight paths."
+  },
+  {
+   "id": "wifi5",
+   "lo": 5150,
+   "hi": 5895,
+   "short": "Wi-Fi 5/6",
+   "overlay": true,
+   "name": "Wi-Fi (5 GHz)",
+   "category": "wireless",
+   "bw_khz": [
+    10000,
+    170000
+   ],
+   "behavior": [
+    "bursty",
+    "intermittent"
+   ],
+   "desc": "The faster Wi-Fi band. Shorter range than 2.4 GHz, so you'll mostly see your own and neighbors' networks."
+  },
+  {
+   "id": "tdwr",
+   "lo": 5600,
+   "hi": 5650,
+   "weight": 0.6,
+   "name": "Airport weather radar (TDWR)",
+   "category": "radar",
+   "bw_khz": [
+    500,
+    10000
+   ],
+   "behavior": [
+    "bursty",
+    "intermittent"
+   ],
+   "desc": "Doppler radar at big airports that watches for wind shear and microbursts. Phoenix Sky Harbor has one."
+  },
+  {
+   "id": "fpv",
+   "lo": 5645,
+   "hi": 5945,
+   "weight": 0.35,
+   "name": "Drone video link (5.8 GHz)",
+   "category": "wireless",
+   "bw_khz": [
+    6000,
+    40000
+   ],
+   "behavior": [
+    "continuous"
+   ],
+   "desc": "Analog or digital video from a drone or FPV aircraft. A steady ~20 MHz block that appears and disappears with the flight."
+  },
+  {
+   "id": "hf",
+   "lo": 1.7,
+   "hi": 30,
+   "short": "HF",
+   "overlay": true,
+   "weight": 0.4,
+   "name": "Shortwave / HF radio",
+   "category": "amateur",
+   "behavior": [
+    "continuous",
+    "intermittent",
+    "bursty"
+   ],
+   "desc": "Shortwave broadcasters, ham radio, aviation over oceans and military HF. Signals here can travel across continents, especially at night."
+  },
+  {
+   "id": "lowband",
+   "lo": 30,
+   "hi": 50,
+   "weight": 0.4,
+   "name": "Low-band VHF two-way radio",
+   "category": "twoway",
+   "bw_khz": [
+    3,
+    30
+   ],
+   "behavior": [
+    "intermittent",
+    "bursty"
+   ],
+   "desc": "Older public-safety, highway and utility radios. Mostly quiet in cities now."
+  },
+  {
+   "id": "ham6m",
+   "lo": 50,
+   "hi": 54,
+   "weight": 0.45,
+   "name": "Ham radio (6 meter band)",
+   "category": "amateur",
+   "bw_khz": [
+    1,
+    30
+   ],
+   "behavior": [
+    "intermittent",
+    "bursty"
+   ],
+   "desc": "The 'magic band' for ham radio operators."
+  },
+  {
+   "id": "ham125",
+   "lo": 219,
+   "hi": 225,
+   "weight": 0.4,
+   "name": "Ham radio (1.25 m) / fixed links",
+   "category": "amateur",
+   "bw_khz": [
+    3,
+    100
+   ],
+   "behavior": [
+    "intermittent",
+    "bursty",
+    "continuous"
+   ],
+   "desc": "Amateur radio repeaters and some fixed data links."
+  },
+  {
+   "id": "fed_lmr",
+   "lo": 406.2,
+   "hi": 420,
+   "weight": 0.4,
+   "name": "Federal government radio",
+   "category": "twoway",
+   "bw_khz": [
+    3,
+    30
+   ],
+   "behavior": [
+    "intermittent",
+    "bursty",
+    "continuous"
+   ],
+   "desc": "Two-way radio for federal agencies (land management, law enforcement, military bases)."
+  },
+  {
+   "id": "cell700_sdl",
+   "lo": 716,
+   "hi": 728,
+   "short": "Cell 700",
+   "overlay": false,
+   "name": "Cell tower (700 MHz, download-only)",
+   "category": "cellular",
+   "bw_khz": [
+    3000,
+    15000
+   ],
+   "behavior": [
+    "continuous"
+   ],
+   "desc": "A cell tower carrier used only for download speed (AT&T's 'band 29'). Always on."
+  },
+  {
+   "id": "lband_telem",
+   "lo": 1427,
+   "hi": 1525,
+   "short": "L-band telem",
+   "overlay": true,
+   "weight": 0.4,
+   "name": "Flight-test telemetry / L-band links",
+   "category": "aviation",
+   "bw_khz": [
+    300,
+    20000
+   ],
+   "behavior": [
+    "continuous",
+    "intermittent"
+   ],
+   "desc": "Data downlinks from aircraft under flight test, plus some medical telemetry at 1427–1432 MHz. Arizona has a lot of flight testing."
+  },
+  {
+   "id": "aws4_ul",
+   "lo": 1995,
+   "hi": 2025,
+   "weight": 0.4,
+   "name": "Cell / satellite uplink (AWS-4)",
+   "category": "cellular",
+   "bw_khz": [
+    1000,
+    20000
+   ],
+   "behavior": [
+    "intermittent",
+    "bursty",
+    "continuous"
+   ],
+   "desc": "Phones and terminals talking to towers or satellites in the AWS-4 / H-block bands."
+  },
+  {
+   "id": "bas",
+   "lo": 2025,
+   "hi": 2110,
+   "short": "TV links",
+   "overlay": true,
+   "weight": 0.5,
+   "name": "TV station microwave link",
+   "category": "broadcast",
+   "bw_khz": [
+    2000,
+    20000
+   ],
+   "behavior": [
+    "continuous",
+    "intermittent"
+   ],
+   "desc": "Broadcast auxiliary service: news trucks and helicopters sending live video back to the station, and studio-to-tower links."
+  },
+  {
+   "id": "s_telem",
+   "lo": 2200,
+   "hi": 2300,
+   "short": "S-band telem",
+   "overlay": true,
+   "weight": 0.4,
+   "name": "Government satellite & flight telemetry",
+   "category": "satellite",
+   "bw_khz": [
+    300,
+    20000
+   ],
+   "behavior": [
+    "continuous",
+    "intermittent",
+    "bursty"
+   ],
+   "desc": "Space-to-ground and aircraft telemetry downlinks used by NASA, the military and test ranges."
+  },
+  {
+   "id": "amt_s",
+   "lo": 2360,
+   "hi": 2395,
+   "weight": 0.4,
+   "name": "Flight-test telemetry (S-band)",
+   "category": "aviation",
+   "bw_khz": [
+    300,
+    20000
+   ],
+   "behavior": [
+    "continuous",
+    "intermittent"
+   ],
+   "desc": "Data downlinks from aircraft under flight test."
+  },
+  {
+   "id": "radar_s",
+   "lo": 2700,
+   "hi": 3100,
+   "short": "Radar",
+   "overlay": true,
+   "weight": 0.5,
+   "name": "Airport & weather radar",
+   "category": "radar",
+   "bw_khz": [
+    500,
+    10000
+   ],
+   "behavior": [
+    "bursty",
+    "intermittent",
+    "continuous"
+   ],
+   "desc": "Airport surveillance radars and NEXRAD weather radar. Pulses that come and go as the antenna rotates."
+  },
+  {
+   "id": "radar_mil",
+   "lo": 3100,
+   "hi": 3450,
+   "weight": 0.45,
+   "name": "Military / shipborne radar",
+   "category": "radar",
+   "bw_khz": [
+    500,
+    50000
+   ],
+   "behavior": [
+    "bursty",
+    "intermittent",
+    "continuous"
+   ],
+   "desc": "Military search radars. Rarely seen inland except near bases and test ranges."
+  },
+  {
+   "id": "csat",
+   "lo": 3980,
+   "hi": 4200,
+   "short": "C-band sat",
+   "overlay": true,
+   "weight": 0.45,
+   "name": "Satellite TV downlink (C-band)",
+   "category": "satellite",
+   "bw_khz": [
+    1000,
+    40000
+   ],
+   "behavior": [
+    "continuous"
+   ],
+   "desc": "Big-dish satellite TV and data downlinks. Too weak to see without a dish, so anything strong here is likely local."
+  },
+  {
+   "id": "mil_4g",
+   "lo": 4400,
+   "hi": 4990,
+   "weight": 0.4,
+   "name": "Military & government links (4.4–5 GHz)",
+   "category": "aviation",
+   "bw_khz": [
+    500,
+    50000
+   ],
+   "behavior": [
+    "continuous",
+    "intermittent",
+    "bursty"
+   ],
+   "desc": "Federal fixed and mobile links, including some airborne data links."
+  },
+  {
+   "id": "aero5",
+   "lo": 5000,
+   "hi": 5150,
+   "weight": 0.45,
+   "name": "Aviation & drone control links (5 GHz)",
+   "category": "aviation",
+   "bw_khz": [
+    100,
+    20000
+   ],
+   "behavior": [
+    "continuous",
+    "intermittent",
+    "bursty"
+   ],
+   "desc": "Aeronautical links, including command-and-control links for larger drones (5030–5091 MHz)."
+  }
+ ]
+}

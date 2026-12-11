@@ -1,0 +1,17 @@
+{
+  "source": "hackrf",
+  "hackrf_tools_dir": "",
+  "serial": "",
+  "sweep": {
+    "f_min_mhz": 1,
+    "f_max_mhz": 6000,
+    "bin_width_hz": 1000000,
+    "lna_db": 32,
+    "vga_db": 20,
+    "amp": false
+  },
+  "server": { "host": "127.0.0.1", "port": 8050, "open_browser": true },
+  "display": { "max_bins": 4096, "max_fps": 20 },
+  "supervisor": { "stall_timeout_s": 5.0, "max_backoff_s": 10.0 },
+  "recordings_dir": "recordings"
+}
