@@ -153,8 +153,9 @@ def run_preflight(tools_dir: str = "", serial: str = "") -> Preflight:
 
     if not pf.sweep_tool:
         pf.problems.append(
-            "hackrf_sweep not found. It ships with radioconda (Library\\bin). Install radioconda, "
-            "add its Library\\bin to PATH, or set \"hackrf_tools_dir\" in config.local.json."
+            "hackrf_sweep.exe not found. It comes with radioconda (in radioconda\\Library\\bin): "
+            "https://github.com/ryanvolz/radioconda/releases . Already installed somewhere else? Set "
+            "\"hackrf_tools_dir\" in config.local.json to the folder that contains hackrf_sweep.exe."
         )
         return pf
 
@@ -175,7 +176,11 @@ def run_preflight(tools_dir: str = "", serial: str = "") -> Preflight:
         res = subprocess.run([pf.info_tool], capture_output=True, text=True, timeout=10)
         text = (res.stdout or "") + (res.stderr or "")
     except subprocess.TimeoutExpired:
-        pf.problems.append("hackrf_info timed out. Unplug the HackRF, plug it back in, and retry.")
+        pf.problems.append("hackrf_info timed out: the HackRF isn't answering. Unplug it, plug it back in, and retry.")
+        return pf
+    except OSError as e:
+        pf.problems.append(f"hackrf_info couldn't run ({e}). Its DLLs may be missing: reinstall radioconda, "
+                           "or point \"hackrf_tools_dir\" in config.local.json at a complete HackRF tools folder.")
         return pf
 
     pf.serials = re.findall(r"Serial number:\s*(?:0x)?([0-9a-fA-F]+)", text)
@@ -187,8 +192,16 @@ def run_preflight(tools_dir: str = "", serial: str = "") -> Preflight:
         )
     elif "no hackrf boards found" in low or not pf.serials:
         pf.problems.append(
-            "No HackRF found. Check the USB cable (some only carry power) and that the WinUSB driver is "
-            "installed (if SDR++ can open it, the driver is fine)."
+            "No HackRF found. In order: (1) is it plugged in? The USB light should be on. "
+            "(2) Try another cable or port; some cables only carry power. "
+            "(3) Windows needs the WinUSB driver for it: if SDR++ can't see it either, install the driver with "
+            "Zadig (zadig.akeo.ie: Options > List All Devices > HackRF One > WinUSB > Install Driver). "
+            "(4) If you use usbipd/WSL, it may still be attached there:  usbipd detach --busid <id>"
+        )
+    elif "access" in low and ("denied" in low or "libusb_error_access" in low):
+        pf.problems.append(
+            "Windows denied access to the HackRF. Another program has it open, or its driver isn't WinUSB. "
+            "Close other SDR software; if that doesn't help, reinstall the WinUSB driver with Zadig."
         )
     elif serial and not any(s.lower().endswith(serial.lower().removeprefix("0x")) for s in pf.serials):
         pf.problems.append(f"Configured serial {serial} not among detected devices.")
@@ -196,7 +209,12 @@ def run_preflight(tools_dir: str = "", serial: str = "") -> Preflight:
         pf.ok = True
         m = re.search(r"Firmware Version:\s*(\S+)", text)
         if m:
-            pf.notes.append(f"Firmware {m.group(1)}")
+            fw = m.group(1)
+            pf.notes.append(f"Firmware {fw}")
+            y = re.match(r"(\d{4})\.", fw)
+            if y and int(y.group(1)) < 2018:
+                pf.notes.append("This firmware is old; if sweeping fails, update it (hackrf_spiflash) to the "
+                                "release matching your hackrf tools: https://github.com/greatscottgadgets/hackrf/releases")
     return pf
 
 

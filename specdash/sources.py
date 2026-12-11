@@ -211,6 +211,12 @@ class HackRFSweepSource(Source):
                 hint = " (another program has the HackRF open; close SDR++/SDR#)"
             elif "not found" in low or "no hackrf" in low:
                 hint = " (HackRF unplugged, or still attached to WSL: usbipd detach)"
+            elif "access" in low or "libusb_error_access" in low:
+                hint = " (Windows denied access: another program has it, or the WinUSB driver needs reinstalling with Zadig)"
+            elif "libusb" in low or "transfer" in low or "pipe" in low:
+                hint = " (USB connection dropped: try a different port/cable, avoid unpowered hubs)"
+            elif "sweep" in low and ("not supported" in low or "invalid" in low or "unsupported" in low):
+                hint = " (firmware too old for sweep mode: update the HackRF firmware)"
             self.state = "backoff"
             self.message = f"hackrf_sweep exited (code {rc}){hint}: {tail}"[:400]
             if self._stop.wait(backoff):

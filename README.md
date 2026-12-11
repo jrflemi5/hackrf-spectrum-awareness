@@ -100,7 +100,7 @@ cd hackrf-spectrum-awareness
 .\setup.ps1
 ```
 
-This creates `.venv`, installs FastAPI, uvicorn and numpy, creates `config.local.json`, and runs a hardware preflight check. If PowerShell blocks the script: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+This creates `.venv`, installs FastAPI, uvicorn and numpy, creates `config.local.json`, and runs a hardware check. Every step that can fail explains why and how to fix it. If PowerShell refuses to run the script at all, see the first two rows of [Troubleshooting](#troubleshooting).
 
 ## Run
 
@@ -109,6 +109,7 @@ This creates `.venv`, installs FastAPI, uvicorn and numpy, creates `config.local
 .\run.ps1 -Sim            # simulator: no hardware needed (includes a periodic GPS L1 interference event)
 .\run.ps1 -Record         # start recording immediately
 .\run.ps1 -Replay recordings\sweep_20261211_100305_2400-2500MHz.csv.gz -Speed 4
+.\run.ps1 -Check         # diagnose startup problems without starting anything
 ```
 
 The dashboard opens at <http://127.0.0.1:8050>. Press Ctrl+C in the console to stop; the radio is released cleanly.
@@ -147,14 +148,26 @@ The dashboard opens at <http://127.0.0.1:8050>. Press Ctrl+C in the console to s
 
 ## Troubleshooting
 
+**First step for any startup problem:** run `.\run.ps1 -Check`. It tests everything in order (Python environment, packages, port, other SDR programs, WSL attachment, HackRF tools, the device itself) without starting anything. It reports every problem it finds, each with the fix.
+
 | Symptom | Cause | Fix |
 |---|---|---|
-| `hackrf_sweep not found` | radioconda isn't installed, or is in another location | Set `hackrf_tools_dir` in `config.local.json` |
-| `HackRF is still attached to WSL` | The ADS-B stack left it attached | `run.ps1` detaches it automatically. If that fails: `usbipd detach --busid <id>` in an Admin PowerShell |
-| `HackRF is busy` | SDR++, SDR# or a leftover `hackrf_sweep` has it open | Close the other app. `run.ps1` stops leftover `hackrf_sweep` processes |
-| `No HackRF found` | Cable or driver | Try another cable or port; check that SDR++ can open it |
-| Banner: `No data … restarting` | USB stall | The watchdog restarts it. Constant stalls usually mean a weak USB port or hub, so use a rear port |
-| Port 8050 in use | Another app is on that port | `.\run.ps1 -Port 8051` |
+| `running scripts is disabled on this system` | PowerShell's execution policy | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, then try again |
+| `... is not digitally signed` | Windows marks files downloaded as a ZIP as "from the internet" | In the project folder: `Get-ChildItem -Recurse -Filter *.ps1 \| Unblock-File` |
+| `No usable Python found` | No Python 3.9+, or only the Microsoft Store shortcut | Install [radioconda](https://github.com/ryanvolz/radioconda/releases) (it also ships the HackRF tools), open a new PowerShell window, then run `.\setup.ps1` |
+| `Installing the Python packages failed` | Usually no internet, or a proxy/VPN blocking pypi.org | Setup prints pip's own error. On a work network try from home, or set `$env:HTTPS_PROXY` |
+| `The Python environment in .venv is broken` | The Python it was built from was moved or removed | `Remove-Item .venv -Recurse -Force; .\setup.ps1` |
+| `hackrf_sweep.exe not found` | radioconda not installed, or in another folder | Install radioconda, or set `hackrf_tools_dir` in `config.local.json` |
+| `No HackRF found` | Not plugged in, a charge-only cable, or no WinUSB driver | Check the USB light and try another cable or port. If SDR++ can't see it either, install the WinUSB driver with [Zadig](https://zadig.akeo.ie) (Options › List All Devices › HackRF One › WinUSB) |
+| `HackRF is busy` / `SDR++ is running` | Only one program can use the HackRF at a time | Close SDR++, SDR#, GQRX, etc. `run.ps1` stops leftover `hackrf_sweep` processes itself |
+| `attached to WSL` | usbipd (for example, the ADS-B tracker) still has it | `run.ps1` detaches it. If that fails: `usbipd detach --busid <id>` in an Admin window, or unplug and replug |
+| `Port 8050 is already in use` | Another program, or the dashboard in another window | If the dashboard is already running, `run.ps1` just opens it. Otherwise `.\run.ps1 -Port 8051` |
+| `Windows refused access` to the port | Hyper-V/WSL reserves some port ranges | `.\run.ps1 -Port 8765` |
+| Banner: `No data … restarting` | USB stall | The watchdog restarts it. If it keeps happening, avoid unpowered hubs and use a rear USB port |
+| Banner: `firmware too old for sweep mode` | Very old HackRF firmware | Update with `hackrf_spiflash` using the [matching release](https://github.com/greatscottgadgets/hackrf/releases) |
+| Lots of weak "always on" signals | The HackRF's own internal spurs | Use **Learn background…** in the On the air panel (antenna off, about 10 s) |
+
+Still stuck? Open an issue and include the output of `.\run.ps1 -Check`.
 
 ## Development
 
@@ -173,6 +186,7 @@ specdash/
   knowledge/     us_frequency_guide.json: the editable frequency guide
   server.py      FastAPI app
 web/             index.html, app.js (canvas rendering, On the air panel), style.css
+scripts/         common.ps1: shared checks and plain-English error reporting for setup.ps1 / run.ps1
 ```
 
 ## Roadmap
