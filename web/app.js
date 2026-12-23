@@ -16,6 +16,7 @@ const S = {
   view: [],             // the same signals, steadied for display (see airlist.js)
   onlyCats: new Set(),  // category chips switched on; empty = show everything
   openGroups: new Set(), // folded rows the user has opened
+  fmStations: new Set(),
   selId: null,          // signal selected in the "On the air" list
   hoverId: null,        // signal hovered in the list
   showRecent: true,
@@ -543,6 +544,9 @@ function fmtFreq(it) {
 function onSignals(snap) {
   if (S.bgWatch && snap.background && snap.background.state === "learned") { S.bgWatch = false; bgJustLearned = Date.now() + 20000; }
   S.signals = snap;
+  if (!(S.status && S.status.listen)) {     // remember stations for the FM ◀ ▶ buttons, across retunes
+    for (const it of snap.items) if (it.active && it.confidence !== "Low" && fmOf(it)) S.fmStations.add(fmOf(it));
+  }
   S.view = air.update(snap, Date.now(), (from, to) => { if (S.selId === from) S.selId = to; if (S.hoverId === from) S.hoverId = to; });
   renderBackground(snap.background);
   S.dirty = true;
@@ -565,6 +569,17 @@ const visible = () => S.view.filter((it) => !S.onlyCats.size || it.alert || S.on
 // Three or more rows with the same name fold into one, so a busy band is one steady line.
 const GROUP_MIN = 3;
 
+// What Listen would tune to for this signal, or null if it isn't something we can play.
+function canHear(it) {
+  if (it.f > 162.39e6 && it.f < 162.56e6) return { mode: "noaa" };
+  const fm = fmOf(it);
+  return fm ? { mode: "fm", mhz: fm } : null;
+}
+function fmOf(it) {
+  const m = /^(?:FM radio station|Possible weak station near) (\d+\.\d) FM$/.exec(it.label);
+  return m ? +m[1] : null;
+}
+
 function sigRow(it) {
   const col = catColor(it.alert ? "alert" : it.category), sel = it.id === S.selId;
   const ago = it.last_seen_s < 60 ? `${Math.max(10, Math.ceil(it.last_seen_s / 10) * 10)} s` : `${Math.round(it.last_seen_s / 60)} min`;
@@ -581,7 +596,7 @@ function sigRow(it) {
       <div>${fmtBw(it.bw)} wide · ${it.snr_db.toFixed(0)} dB above the noise · on ${Math.round(it.presence * 100)}% of the last 20 s</div>
       <div class="acts" style="margin-top:8px">
         <button data-act="zoom" data-id="${it.id}" ${S.status && S.status.can_retune ? "" : "disabled"}>Zoom in</button>
-        ${S.status && S.status.can_listen && it.f > 162.39e6 && it.f < 162.56e6 ? `<button data-act="listen">▶ Listen</button>` : ""}
+        ${S.status && S.status.can_listen && canHear(it) ? `<button data-act="listen" data-id="${it.id}">▶ Listen</button>` : ""}
       </div></div>`;
   }
   return html + `</div>`;
@@ -597,8 +612,8 @@ function groupRow(key, list) {
   </div>` + (open ? `<div class="folded">${list.map(sigRow).join("")}</div>` : "");
 }
 
-function setHtml(id, html) {   // leave the page alone when nothing changed
-  const el = $(id);
+const setHtml = (id, html) => setHtmlEl($(id), html);
+function setHtmlEl(el, html) {   // leave the page alone when nothing changed
   if (el._html === html) return;
   const cat = el.contains(document.activeElement) ? document.activeElement.dataset.cat : undefined;
   el._html = html; el.innerHTML = html;
@@ -662,8 +677,8 @@ $("air-list").addEventListener("click", (e) => {
   const act = e.target.closest("button[data-act]");
   if (act) {
     e.stopPropagation();
-    if (act.dataset.act === "listen") { listen(true); return; }
     const it = S.view.find((x) => x.id === +act.dataset.id);
+    if (it && act.dataset.act === "listen") { listen(canHear(it)); return; }
     if (it && act.dataset.act === "zoom") {
       const pad = Math.max(it.f_hi - it.f_lo, 1e6) * 1.5;
       zoomTo(it.f_lo - pad, it.f_hi + pad);
@@ -734,14 +749,17 @@ $("bg-box").addEventListener("click", async (e) => {
 });
 
 // ------------------------------------------------------------------ listen
-const player = { ctx: null, gain: null, ws: null, next: 0, rate: 25000 };
+const player = { ctx: null, gain: null, ws: null, next: 0, rate: 25000, channels: 1, turn: 0 };
 const LEAD_S = 0.3;      // audio queued ahead, to ride out hiccups
 
 function playPcm(buf) {
-  const { ctx, gain, rate } = player;
+  const { ctx, gain, rate, channels } = player;
   if (!ctx) return;
-  const pcm = new Int16Array(buf), out = ctx.createBuffer(1, pcm.length, rate), ch = out.getChannelData(0);
-  for (let i = 0; i < pcm.length; i++) ch[i] = pcm[i] / 32768;
+  const pcm = new Int16Array(buf), n = pcm.length / channels, out = ctx.createBuffer(channels, n, rate);
+  for (let c = 0; c < channels; c++) {
+    const ch = out.getChannelData(c);
+    for (let i = 0; i < n; i++) ch[i] = pcm[i * channels + c] / 32768;
+  }
   const now = ctx.currentTime;
   if (player.next < now + 0.02) player.next = now + LEAD_S;      // starting, or ran dry
   if (player.next > now + 1.5) return;                           // fell behind (tab slept): skip ahead
@@ -753,31 +771,37 @@ function stopAudio() {
   if (player.ws) { player.ws.onclose = null; player.ws.close(); player.ws = null; }
   if (player.ctx) { player.ctx.close(); player.ctx = null; }
 }
-async function listen(on) {
-  const btn = $("listen");
-  btn.disabled = true;
-  if (on) {
-    // created inside the click, or the browser won't let it make sound
-    const ctx = new AudioContext(), gain = ctx.createGain();
-    gain.gain.value = +$("listen-vol").value; gain.connect(ctx.destination);
-    stopAudio();
-    Object.assign(player, { ctx, gain, next: 0 });
-    $("listen-hint").textContent = "Switching the radio over…";
-  } else stopAudio();
-  try {
-    const j = await postListen({ on });
-    if (on) {
-      player.rate = j.audio_rate;
-      const ws = player.ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws/audio`);
-      ws.binaryType = "arraybuffer";
-      ws.onmessage = (ev) => playPcm(ev.data);
-      ws.onclose = stopAudio;
+// what: {mode: "noaa"} or {mode: "fm", mhz}; null stops
+async function listen(what) {
+  const turn = ++player.turn;                  // a newer click wins over one still in progress
+  if (player.ws) { player.ws.onclose = null; player.ws.close(); player.ws = null; }
+  if (!what) stopAudio();
+  else {
+    if (!player.ctx) {
+      // created inside the click, or the browser won't let it make sound
+      player.ctx = new AudioContext();
+      player.gain = player.ctx.createGain();
+      player.gain.gain.value = +$("listen-vol").value;
+      player.gain.connect(player.ctx.destination);
     }
+    player.next = 0;
+    if (what.mode === "fm") $("fm-mhz").value = what.mhz.toFixed(1);
+    $("listen-hint").textContent = "Switching the radio over…";
+  }
+  try {
+    const j = await postListen(what ? { on: true, ...what } : { on: false });
+    if (turn !== player.turn || !what) return;
+    player.rate = j.audio_rate; player.channels = j.channels;
+    const ws = player.ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws/audio`);
+    ws.binaryType = "arraybuffer";
+    ws.onmessage = (ev) => playPcm(ev.data);
+    ws.onclose = stopAudio;
   } catch (err) {
+    if (turn !== player.turn) return;
     stopAudio();
     showBanner("Couldn't listen: " + err.message, true);
-    setTimeout(() => showBanner(""), 6000);
-  } finally { btn.disabled = false; $("listen-hint").textContent = "Pauses the sweep while you listen."; }
+    S.holdBanner = Date.now() + 6000;
+  } finally { if (turn === player.turn) $("listen-hint").textContent = "Pauses the sweep while you listen."; }
 }
 async function postListen(body) {
   const r = await fetch("/api/listen", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -785,35 +809,79 @@ async function postListen(body) {
   if (!r.ok) throw new Error(j.detail || r.statusText);
   return j;
 }
-$("listen").onclick = () => listen(!(S.status && S.status.listen && player.ctx));
+const listening = (mode) => !!(S.status && S.status.listen && S.status.listen.mode === mode && player.ctx);
+$("listen").onclick = () => listen(listening("noaa") ? null : { mode: "noaa" });
+const fmTyped = () => Math.round(Math.min(107.9, Math.max(87.9, +$("fm-mhz").value || 98.7)) * 10) / 10;
+$("fm-play").onclick = () => listen(listening("fm") && fmTyped() === S.status.listen.mhz ? null : { mode: "fm", mhz: fmTyped() });
+$("fm-mhz").addEventListener("keydown", (e) => { if (e.key === "Enter") listen({ mode: "fm", mhz: fmTyped() }); });
+$("fm-mhz").addEventListener("input", () => S.status && renderListen(S.status));
+function fmStep(dir) {
+  // stations the last sweep identified; with none, just step one channel
+  const known = [...new Set(S.fmStations)].sort((a, b) => a - b), at = fmTyped();
+  const next = dir > 0 ? known.find((f) => f > at + 0.05) ?? known[0]
+                       : [...known].reverse().find((f) => f < at - 0.05) ?? known[known.length - 1];
+  const mhz = next ?? Math.round((at + 0.2 * dir) * 10) / 10;
+  $("fm-mhz").value = Math.min(107.9, Math.max(87.9, mhz)).toFixed(1);
+  if (listening("fm")) listen({ mode: "fm", mhz: fmTyped() });
+  else if (S.status) renderListen(S.status);
+}
+$("fm-prev").onclick = () => fmStep(-1);
+$("fm-next").onclick = () => fmStep(1);
 $("listen-vol").oninput = () => { if (player.gain) player.gain.gain.value = +$("listen-vol").value; };
 $("listen-ch").onchange = () => {
   const v = $("listen-ch").value;
-  postListen({ on: true, mhz: v ? +v : null }).catch(() => {});
+  postListen({ on: true, mode: "noaa", mhz: v ? +v : null }).catch(() => {});
 };
 
+const setText = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; };
 function renderListen(s) {
-  const L = s.listen;
+  const L = s.listen, fm = L && L.mode === "fm", noaa = L && L.mode === "noaa";
   $("listen-box").hidden = !s.can_listen;
   $("listen-on").hidden = !L;
-  $("listen").textContent = L && player.ctx ? "■ Stop listening" : L ? "▶ Join the audio" : "▶ NOAA Weather Radio";
-  $("listen").classList.toggle("active", !!L);
+  setText("listen", noaa && player.ctx ? "■ Stop NOAA" : "▶ NOAA Weather Radio");
+  $("listen").classList.toggle("active", !!noaa);
+  const stopFm = fm && player.ctx && fmTyped() === L.mhz;
+  setText("fm-play", stopFm ? "■ Stop" : "Play");
+  $("fm-play").classList.toggle("active", !!stopFm);
+  $("fm-card").hidden = !fm;
+  $("listen-ch-row").hidden = !noaa;
   if (!L) return;
-  const sel = $("listen-ch");
-  if (sel.options.length === 1) for (const c of L.channels) sel.add(new Option("", c.mhz));
-  L.channels.forEach((c, i) => {
-    const text = `${c.mhz.toFixed(3)} MHz${c.db >= 8 ? ` · ${Math.round(c.db)} dB` : ""}`;
-    if (sel.options[i + 1].textContent !== text) sel.options[i + 1].textContent = text;
-  });
-  if (document.activeElement !== sel) sel.value = L.auto ? "" : String(L.channel_mhz);
   let t = "Tuning in…";
-  if (L.channel_mhz !== null) {
-    t = L.heard ? `Hearing ${L.channel_mhz.toFixed(3)} MHz, ${Math.round(L.level_db)} dB above the noise.`
-      : L.auto ? "No NOAA station heard on any channel. Check the antenna, or move it near a window."
-      : `Nothing heard on ${L.channel_mhz.toFixed(3)} MHz.`;
-    if (L.clip_pct >= 1) t += " The signal is overloading the radio; stop, lower LNA or VGA, and try again.";
+  if (fm) t = renderFm(L);
+  else {
+    const sel = $("listen-ch");
+    if (sel.options.length === 1) for (const c of L.channels) sel.add(new Option("", c.mhz));
+    L.channels.forEach((c, i) => {
+      const text = `${c.mhz.toFixed(3)} MHz${c.db >= 8 ? ` · ${Math.round(c.db)} dB` : ""}`;
+      if (sel.options[i + 1].textContent !== text) sel.options[i + 1].textContent = text;
+    });
+    if (document.activeElement !== sel) sel.value = L.auto ? "" : String(L.channel_mhz);
+    if (L.channel_mhz !== null) {
+      t = L.heard ? `Hearing ${L.channel_mhz.toFixed(3)} MHz, ${Math.round(L.level_db)} dB above the noise.`
+        : L.auto ? "No NOAA station heard on any channel. Check the antenna, or move it near a window."
+        : `Nothing heard on ${L.channel_mhz.toFixed(3)} MHz.`;
+    }
   }
-  if ($("listen-now").textContent !== t) $("listen-now").textContent = t;
+  if (L.clip_pct >= 1) t += " The signal is overloading the radio; stop, lower LNA or VGA, and try again.";
+  setText("listen-now", t);
+}
+
+function renderFm(L) {
+  const r = L.rds;
+  setText("fm-name", `${L.mhz.toFixed(1)}${r.call_sign ? " " + r.call_sign : ""}`);
+  setText("fm-tags", [r.name, r.genre, L.stereo ? "stereo" : "mono"].filter(Boolean).join(" · "));
+  setText("fm-song", r.title ? `♪ ${r.title}${r.artist ? " — " + r.artist : ""}` : "");
+  // the free text usually repeats the song; only show it when it says something else
+  const said = r.title && r.text.includes(r.title) && (!r.artist || r.text.includes(r.artist));
+  setText("fm-text", r.text && !said ? r.text : "");
+  $("fm-hist").hidden = r.songs.length < 2;
+  setHtmlEl($("fm-hist").querySelector("ul"), [...r.songs].reverse().map((x) =>
+    `<li>${new Date(x.t * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })} ${esc(x.title)}${x.artist ? " — " + esc(x.artist) : ""}</li>`).join(""));
+  if (L.state === "starting") return "Tuning in…";
+  if (!L.heard) return "Mostly static here. Try another station or move the antenna.";
+  if (!r.locked) return "Looking for station data…";
+  if (r.good_pct < 60) return `Station data is weak (${r.good_pct}% readable), so names may take a while.`;
+  return r.title || r.text ? "" : "Station data found. Titles can take up to a minute, and some stations don't send them.";
 }
 
 // ------------------------------------------------------------------ status
@@ -853,7 +921,7 @@ function onStatus(s) {
   if (s.params && !S.editing) setControls(s.params);
   if (!s.params) { for (const id of ["fmin", "fmax", "vga"]) $(id).value = ""; $("lna").value = ""; }
 
-  if (s.state === "listening") showBanner("Listening to NOAA Weather Radio. The sweep is paused, so the spectrum below is frozen.");
+  if (s.state === "listening") showBanner(`Listening to ${s.listen && s.listen.mode === "fm" ? s.listen.mhz.toFixed(1) + " FM" : "NOAA Weather Radio"}. The sweep is paused, so the spectrum below is frozen.`);
   else if (s.listen_error && s.listen_error !== S.shownListenError) {
     S.shownListenError = s.listen_error;
     showBanner("Stopped listening: " + s.listen_error, true);

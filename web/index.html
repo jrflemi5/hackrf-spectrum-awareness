@@ -88,9 +88,22 @@
     <section id="listen-box" hidden>
       <h2>Listen</h2>
       <button id="listen">▶ NOAA Weather Radio</button>
+      <label for="fm-mhz">FM station, MHz</label>
+      <div class="fm-row">
+        <button id="fm-prev" title="Previous station heard in the last sweep" aria-label="Previous station">◀</button>
+        <input id="fm-mhz" type="number" min="87.9" max="107.9" step="0.2" value="98.7">
+        <button id="fm-next" title="Next station heard in the last sweep" aria-label="Next station">▶</button>
+        <button id="fm-play" class="primary">Play</button>
+      </div>
       <div id="listen-on" hidden>
+        <div id="fm-card" hidden>
+          <div class="fm-top"><b id="fm-name"></b><span id="fm-tags"></span></div>
+          <div id="fm-song" aria-live="polite"></div>
+          <div id="fm-text"></div>
+          <details id="fm-hist" hidden><summary>Songs heard</summary><ul></ul></details>
+        </div>
         <p class="listen-now" id="listen-now" aria-live="polite"></p>
-        <label>Channel
+        <label id="listen-ch-row">Channel
           <select id="listen-ch"><option value="">Strongest (automatic)</option></select>
         </label>
         <label>Volume<input id="listen-vol" type="range" min="0" max="1" step="0.01" value="0.7"></label>

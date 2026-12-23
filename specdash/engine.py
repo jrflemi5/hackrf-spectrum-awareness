@@ -24,7 +24,8 @@ import numpy as np
 
 from .assembler import Sweep, SweepAssembler
 from .classify import SignalClassifier
-from .listen import Listener
+from .fm import FmReceiver
+from .listen import Listener, NoaaReceiver
 from .sources import Source
 
 
@@ -112,7 +113,7 @@ class Engine:
         self.listener: Listener | None = None
         self.listen_error = ""
         self._mode_lock = threading.RLock()   # one sweep <-> listen switch at a time
-        self._can_listen = source.iq_source() is not None
+        self._can_listen = source.iq_source(NoaaReceiver()) is not None
 
         self._loop: asyncio.AbstractEventLoop | None = None
         self._waiters: set[asyncio.Event] = set()
@@ -134,17 +135,35 @@ class Engine:
     # -------------------------------------------------------------- listen mode
     # The HackRF does one job at a time, so listening pauses the sweep and resumes it after.
 
-    def start_listening(self) -> None:
+    def start_listening(self, mode: str = "noaa", mhz: float | None = None) -> None:
+        """mhz: the FM station, or a NOAA channel (None = whichever is strongest)."""
         with self._mode_lock:
-            if self.listener:
-                return
-            iq = self.source.iq_source()
+            now = self.listener.rx if self.listener else None
+            if mode == "noaa":
+                if now and now.mode == "noaa":
+                    now.select(mhz)
+                    return
+                rx = NoaaReceiver()
+                rx.select(mhz)
+            elif mode == "fm":
+                if mhz is None:
+                    raise ValueError("Which FM station? Give its frequency in MHz.")
+                rx = FmReceiver(mhz)
+                if now and now.mode == "fm" and now.mhz == rx.mhz:
+                    return
+            else:
+                raise ValueError("mode must be 'noaa' or 'fm'")
+            iq = self.source.iq_source(rx)
             if iq is None:
                 raise RuntimeError("Listening needs the HackRF (with hackrf_transfer installed) or the simulator.")
             self.listen_error = ""
-            self.source.stop()
+            if self.listener:       # changing station: straight from one capture to the next
+                self.listener.stop()
+                self.listener = None
+            else:
+                self.source.stop()
             time.sleep(0.3)  # let USB settle after release
-            self.listener = Listener(iq, self._loop, self._listener_ended)
+            self.listener = Listener(iq, self._loop, self._listener_ended, rx)
             self.listener.start()
 
     def stop_listening(self, error: str = "") -> None:

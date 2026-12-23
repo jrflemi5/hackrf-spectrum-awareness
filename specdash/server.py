@@ -13,7 +13,6 @@ from fastapi.staticfiles import StaticFiles
 
 from .engine import Engine
 from .hackrf import SweepParams
-from .listen import AUDIO_RATE
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 
@@ -91,18 +90,20 @@ def create_app(engine: Engine, on_ready=None) -> FastAPI:
             await asyncio.to_thread(engine.stop_listening)
             return {"ok": True}
         try:
-            await asyncio.to_thread(engine.start_listening)
-            if "mhz" in body and engine.listener:
-                engine.listener.select(None if body["mhz"] is None else float(body["mhz"]))
+            mhz = None if body.get("mhz") is None else float(body["mhz"])
+            await asyncio.to_thread(engine.start_listening, str(body.get("mode", "noaa")), mhz)
         except RuntimeError as e:
             raise HTTPException(409, str(e))
         except (ValueError, TypeError) as e:
             raise HTTPException(400, str(e))
-        return {"ok": True, "audio_rate": AUDIO_RATE}
+        listener = engine.listener
+        if listener is None:
+            raise HTTPException(409, engine.listen_error or "Listening stopped right away.")
+        return {"ok": True, "audio_rate": listener.rx.AUDIO_RATE, "channels": listener.rx.CHANNELS}
 
     @app.websocket("/ws/audio")
     async def ws_audio(sock: WebSocket):
-        """16-bit mono PCM at AUDIO_RATE, 0.1 s per message, while listening."""
+        """16-bit PCM (rate and channels as /api/listen returned them), 0.1 s per message."""
         await sock.accept()
         listener = engine.listener
         if listener is None:

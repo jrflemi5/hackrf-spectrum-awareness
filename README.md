@@ -123,7 +123,11 @@ The dashboard opens at <http://127.0.0.1:8050>. Press Ctrl+C in the console to s
 - **Drag across the spectrum** to select a range, then click **Sweep selection**. The bin width is chosen automatically to give about 1,000–4,000 bins.
 - **Hover** to read frequency, live/avg/max dB and the band name.
 - Keys: `Space` pauses the waterfall, `A` auto-scales, `R` resets the traces, `Esc` clears the selection.
-- **Listen** plays NOAA Weather Radio (FM voice around 162.5 MHz). It measures all seven NOAA channels and picks the strongest; you can also choose one. The HackRF can only do one job at a time, so the sweep pauses while you listen and resumes when you stop, retune, or close the page.
+- **Listen** plays live audio in the browser:
+  - **NOAA Weather Radio** (around 162.5 MHz). It measures all seven NOAA channels and picks the strongest; you can also choose one.
+  - **FM stations**, in stereo. Type a frequency, step through the stations the last sweep found with ◀ ▶, or click **Listen** on a station in the list. Station name, call sign, and the song title and artist come from RDS, the data channel stations send next to the audio. Not every station sends titles.
+
+  The HackRF can only do one job at a time, so the sweep pauses while you listen and resumes when you stop, retune, or close the page.
 - **Record** writes the raw `hackrf_sweep` lines, gzip-compressed, to `recordings\`. A full-span recording is roughly 30 KB per sweep, so record clips, not whole days, until Phase 3 adds decimated survey logging.
 
 ### Notes on the numbers
@@ -186,6 +190,9 @@ specdash/
   sources.py     HackRFSweepSource (supervisor), SimSource, ReplaySource
   assembler.py   hackrf_sweep lines → full sweeps
   listen.py      Listen mode: raw IQ capture, NOAA Weather Radio receiver, audio streaming
+  fm.py          broadcast FM receiver (stereo)
+  rds.py         RDS decoder: station name, radio text, song title and artist
+  dsp.py         filters shared by the receivers
   engine.py      decimation, frame pacing, recorder, fan-out to WebSocket clients
   classify.py    noise floor, detection, tracking, plain-language identification, /api/spectrum summary
   knowledge/     us_frequency_guide.json: the editable frequency guide

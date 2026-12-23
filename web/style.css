@@ -145,3 +145,16 @@ button.chip.all { color: var(--dim); }
 button.chip:focus-visible { outline: 1px solid #3fd0c9; outline-offset: 1px; }
 .listen-now { margin: 8px 0; font-size: 11px; line-height: 1.5; color: var(--text); }
 #listen-vol { width: 100%; padding: 0; accent-color: #3fd0c9; }
+.fm-row { display: flex; gap: 4px; align-items: stretch; }
+.fm-row button { width: auto; margin: 0; padding: 4px 8px; }
+.fm-row input { flex: 1; min-width: 0; margin: 0; }
+#fm-card { margin-top: 10px; padding: 8px 10px; border: 1px solid var(--line2); }
+.fm-top { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; }
+#fm-name { font-size: 14px; color: var(--text); }
+#fm-tags { font-size: 11px; color: var(--dim); }
+#fm-song { margin-top: 6px; font-size: 12px; line-height: 1.4; color: #3fd0c9; overflow-wrap: anywhere; }
+#fm-text { margin-top: 4px; font-size: 11px; line-height: 1.4; color: var(--text); overflow-wrap: anywhere; }
+#fm-song:empty, #fm-text:empty, #listen-now:empty { display: none; }
+#fm-hist { margin-top: 6px; font-size: 11px; color: var(--dim); }
+#fm-hist ul { margin: 4px 0 0; padding-left: 14px; }
+#listen + label, #fm-card + label, #listen-now + label, #listen-on > label { margin-top: 10px; display: block; }

@@ -2,10 +2,11 @@
 
     hackrf_transfer (2 Msps, 8-bit IQ on stdout)  or  a simulated transmitter
         -> NoaaReceiver: measure all 7 NOAA channels, demodulate one -> 25 kHz mono audio
+           FmReceiver (fm.py): one broadcast station -> 50 kHz stereo audio + RDS text
         -> Listener: fan-out to browsers (/ws/audio), status for the UI
 
 hackrf_sweep only reports power, so there is no audio in it; that's why this needs the
-radio to itself for a while. All seven channels fit in one capture, so picking the
+radio to itself for a while. All seven NOAA channels fit in one capture, so picking the
 strongest and switching between them doesn't touch the radio.
 """
 
@@ -22,41 +23,24 @@ import traceback
 import numpy as np
 
 from . import hackrf
+from .dsp import BLOCK, FS, Decimator, lowpass
+from .fm import MPX_RATE, OFFSET_HZ, FmReceiver
 from .hackrf import SweepParams
+from .rds import RT_PLUS, BITRATE, encode_block
 
 NOAA_MHZ = (162.400, 162.425, 162.450, 162.475, 162.500, 162.525, 162.550)
 
-FS = 2_000_000
 # Tuned below the channels so the HackRF's DC spike (at the tuned frequency) stays clear of them.
 CENTER_HZ = 162_000_000
-AUDIO_RATE = 25_000
-BLOCK = 200_000            # 0.1 s of samples; must be a multiple of the total decimation (80)
-
-
-# ==================================================================== DSP
-
-def _lowpass(cutoff_hz: float, fs: float, taps: int) -> np.ndarray:
-    n = np.arange(taps) - (taps - 1) / 2
-    h = np.sinc(2 * cutoff_hz / fs * n) * np.hamming(taps)
-    return (h / h.sum()).astype(np.float32)
-
-
-class Decimator:
-    """Streaming FIR filter + decimation. Input length must be a multiple of the factor."""
-
-    def __init__(self, taps: np.ndarray, factor: int, dtype) -> None:
-        self.h, self.m = taps[::-1].copy(), factor
-        self.tail = np.zeros(taps.size - 1, dtype=dtype)
-
-    def __call__(self, x: np.ndarray) -> np.ndarray:
-        buf = np.concatenate([self.tail, x])
-        self.tail = buf[buf.size - self.tail.size:]
-        return np.lib.stride_tricks.sliding_window_view(buf, self.h.size)[::self.m] @ self.h
 
 
 class NoaaReceiver:
     """8-bit IQ blocks in, 16-bit mono audio out."""
 
+    mode = "noaa"
+    center_hz = CENTER_HZ
+    AUDIO_RATE = 25_000
+    CHANNELS = 1
     DEVIATION_HZ = 5000.0
     PRESENT_DB = 8.0           # channel this far above the noise between channels = a station
     SETTLE_BLOCKS = 5          # measure this many blocks before picking a channel
@@ -69,6 +53,7 @@ class NoaaReceiver:
         self.offset_hz = 0.0                 # how far off the station appears (radio's clock error)
         self._pow = None
         self._blocks = 0
+        self._want: tuple | None = None
         f = np.fft.fftshift(np.fft.fftfreq(4000, 1 / FS)) + CENTER_HZ   # 500 Hz bins
         self._masks = [np.abs(f - m * 1e6) <= 8000 for m in NOAA_MHZ]
         self._noise = (np.abs(f - 162.3e6) < 60e3) | (np.abs(f - 162.65e6) < 60e3)
@@ -78,17 +63,27 @@ class NoaaReceiver:
     def _reset_chain(self) -> None:
         self._phase = 0.0
         self.offset_hz = 0.0
-        self._d1 = Decimator(_lowpass(60e3, FS, 65), 8, np.complex64)          # -> 250 kHz
-        self._d2 = Decimator(_lowpass(9e3, 250e3, 129), 5, np.complex64)       # -> 50 kHz
+        self._d1 = Decimator(lowpass(60e3, FS, 65), 8, np.complex64)          # -> 250 kHz
+        self._d2 = Decimator(lowpass(9e3, 250e3, 129), 5, np.complex64)       # -> 50 kHz
         # NOAA boosts high voice frequencies before transmitting; the exponential undoes that
         de = np.exp(-np.arange(150) / (530e-6 * 50e3))
-        a = np.convolve(_lowpass(3600, 50e3, 101), de / de.sum())
+        a = np.convolve(lowpass(3600, 50e3, 101), de / de.sum())
         self._d3 = Decimator(a.astype(np.float32), 2, np.float32)              # -> 25 kHz
         self._last = np.complex64(1)
         self._hp_x = self._hp_y = 0.0
 
-    def select(self, channel: int | None) -> None:
-        """Pick a channel, or None to go back to choosing the strongest."""
+    def select(self, mhz: float | None) -> None:
+        """Pick a channel, or None to go back to choosing the strongest. Called from any thread."""
+        if mhz is None:
+            self._want = (None,)
+            return
+        i = min(range(len(NOAA_MHZ)), key=lambda k: abs(NOAA_MHZ[k] - mhz))
+        if abs(NOAA_MHZ[i] - mhz) > 0.005:
+            raise ValueError(f"{mhz} MHz isn't a NOAA Weather Radio channel")
+        self._want = (i,)
+
+    def _apply_choice(self) -> None:
+        (channel,), self._want = self._want, None
         self.auto = channel is None
         if channel is None:
             channel = int(np.argmax(self.levels)) if self._blocks >= self.SETTLE_BLOCKS else None
@@ -105,6 +100,8 @@ class NoaaReceiver:
 
     def process(self, raw: np.ndarray) -> np.ndarray | None:
         """raw: int8 I,Q,I,Q... Returns int16 audio, or None while still choosing a channel."""
+        if self._want is not None:
+            self._apply_choice()
         self.clip = 0.8 * self.clip + 0.2 * float(np.mean((raw >= 127) | (raw <= -127)))
         z = (raw[0::2].astype(np.float32) + 1j * raw[1::2].astype(np.float32)).astype(np.complex64) / 128
         self._measure(z)
@@ -185,14 +182,14 @@ class StdoutFix:
 class HackRFIq:
     """hackrf_transfer as a supervised child process, streaming to a pipe."""
 
-    def __init__(self, tool: str, params: SweepParams, serial: str = "") -> None:
-        self.tool, self.params, self.serial = tool, params, serial
+    def __init__(self, tool: str, params: SweepParams, serial: str = "", center_hz: int = CENTER_HZ) -> None:
+        self.tool, self.params, self.serial, self.center_hz = tool, params, serial, center_hz
         self.stderr_tail: collections.deque[str] = collections.deque(maxlen=20)
         self.proc: subprocess.Popen | None = None
 
     def command(self) -> list[str]:
         p = self.params
-        cmd = [self.tool, "-r", "-", "-f", str(CENTER_HZ), "-s", str(FS),
+        cmd = [self.tool, "-r", "-", "-f", str(self.center_hz), "-s", str(FS),
                "-l", str(p.lna_db), "-g", str(p.vga_db), "-a", "1" if p.amp else "0"]
         return cmd + (["-d", self.serial] if self.serial else [])
 
@@ -259,6 +256,77 @@ class SimIq:
         pass
 
 
+class SimFmIq:
+    """A pretend stereo FM station with RDS: a different note in each ear, and a song title."""
+
+    stderr_tail: tuple = ()
+    PI = 0x1000 + (ord("S") - 65) * 676 + (ord("I") - 65) * 26 + (ord("M") - 65)     # KSIM
+    SONGS = (("Two Notes", "The Simulators"), ("Two More Notes", "The Simulators"))
+    LEFT_HZ, RIGHT_HZ = 440.0, 660.0
+
+    def __init__(self, realtime: bool = True, noise: float = 3.0, song_s: float = 20.0) -> None:
+        self.realtime, self.noise, self.song_s = realtime, noise, song_s
+
+    @classmethod
+    def groups(cls, song: int) -> list[list[int]]:
+        """One round of everything the station sends during a song."""
+        title, artist = cls.SONGS[song]
+        text = f"{artist} - {title}\r"
+        text += " " * (-len(text) % 4)
+        pty, w = 9 << 5, lambda s: ord(s[0]) << 8 | ord(s[1])
+        out = []
+        for i in range(4):
+            out.append([cls.PI, pty | i, 0xE0E0, w("KSIM FM "[2 * i:2 * i + 2])])
+        for i in range(len(text) // 4):
+            out.append([cls.PI, 2 << 12 | (song & 1) << 4 | pty | i, w(text[4 * i:]), w(text[4 * i + 2:])])
+        out.append([cls.PI, 3 << 12 | pty | 11 << 1, 0, RT_PLUS])
+        start = len(artist) + 3
+        tag = (1 << 13 & 0xFFFF) | start << 7 | (len(title) - 1) << 1              # title
+        out.append([cls.PI, 11 << 12 | pty | (song & 1) << 4 | 1 << 3, tag,
+                    4 << 11 | 0 << 5 | (len(artist) - 1)])                         # artist
+        return out
+
+    def _rds_wave(self, song: int) -> np.ndarray:
+        """The 57 kHz subcarrier's baseband at MPX_RATE, a whole number of rounds long."""
+        bits = [encode_block(v, i) >> k & 1 for g in self.groups(song) for i, v in enumerate(g) for k in range(25, -1, -1)]
+        bits = bits * 2                                    # even number of ones, so the loop closes cleanly
+        level = np.cumsum(bits) % 2 * 2.0 - 1              # differential coding
+        n = int(round(len(bits) * MPX_RATE / BITRATE))
+        t = np.arange(n) * BITRATE / MPX_RATE
+        k = np.minimum(t.astype(int), len(bits) - 1)
+        x = level[k] * np.where(t - k < 0.5, 1.0, -1.0)    # each bit is a + then a - (or the reverse)
+        h = lowpass(2400, MPX_RATE, 401)
+        return np.convolve(np.concatenate([x[-200:], x, x[:200]]), h, mode="valid").astype(np.float32)
+
+    def blocks(self, stop: threading.Event):
+        rng = np.random.default_rng(6)
+        waves = [self._rds_wave(i) for i in range(len(self.SONGS))]
+        m, up, n, ph, last = BLOCK // 8, 8, 0, 0.0, 0.0
+        t0 = time.time()
+        while not stop.is_set():
+            k = np.arange(n, n + m)
+            t = k / MPX_RATE
+            left, right = 0.8 * np.sin(2 * np.pi * self.LEFT_HZ * t), 0.8 * np.sin(2 * np.pi * self.RIGHT_HZ * t)
+            wt = 2 * np.pi * 19_000 * t
+            wave = waves[int(t[0] / self.song_s) % len(waves)]
+            mpx = (0.45 * (left + right) + 0.45 * (left - right) * np.sin(2 * wt) + 0.09 * np.sin(wt)
+                   + 0.05 * wave[k % wave.size] * np.cos(3 * wt))
+            fine = np.interp(np.arange(1, m * up + 1) / up, np.arange(m + 1), np.concatenate([[last], mpx]))
+            last = float(mpx[-1])
+            p = ph + 2 * np.pi * np.cumsum(OFFSET_HZ + 75_000 * fine) / FS
+            ph = float(p[-1] % (2 * np.pi))
+            sig = 30 * np.exp(1j * p) + self.noise * (rng.normal(size=BLOCK) + 1j * rng.normal(size=BLOCK)) + 4
+            raw = np.empty(2 * BLOCK, np.int8)
+            raw[0::2], raw[1::2] = np.round(sig.real), np.round(sig.imag)
+            n += m
+            yield raw
+            if self.realtime:
+                stop.wait(max(0.0, t0 + n / MPX_RATE - time.time()))
+
+    def close(self) -> None:
+        pass
+
+
 # ==================================================================== listener
 
 class Listener:
@@ -267,14 +335,13 @@ class Listener:
     STALL_S = 5.0
     ABANDONED_S = 15.0      # nobody has the audio open: give the radio back to the sweep
 
-    def __init__(self, iq, loop: asyncio.AbstractEventLoop | None, on_end) -> None:
+    def __init__(self, iq, loop: asyncio.AbstractEventLoop | None, on_end, rx=None) -> None:
         self.iq, self._loop, self._on_end = iq, loop, on_end
-        self.rx = NoaaReceiver()
+        self.rx = rx or NoaaReceiver()
         self.state, self.message = "starting", ""
         self.clients: set[asyncio.Queue] = set()
         self._stop = threading.Event()
         self._last_data = self._last_client = time.time()
-        self._pending_channel: tuple | None = None
         self._thread = threading.Thread(target=self._run, name="listen", daemon=True)
 
     def start(self) -> None:
@@ -287,17 +354,8 @@ class Listener:
         if threading.current_thread() is not self._thread:
             self._thread.join(timeout=8)
 
-    def select(self, mhz: float | None) -> None:
-        if mhz is None:
-            self._pending_channel = (None,)
-            return
-        i = min(range(len(NOAA_MHZ)), key=lambda k: abs(NOAA_MHZ[k] - mhz))
-        if abs(NOAA_MHZ[i] - mhz) > 0.005:
-            raise ValueError(f"{mhz} MHz isn't a NOAA Weather Radio channel")
-        self._pending_channel = (i,)
-
     def status(self) -> dict:
-        return {"state": self.state, "message": self.message, **self.rx.status()}
+        return {"state": self.state, "message": self.message, "mode": self.rx.mode, **self.rx.status()}
 
     # ------------------------------------------------------------- internals
 
@@ -326,9 +384,6 @@ class Listener:
             for raw in self.iq.blocks(self._stop):
                 self._last_data = time.time()
                 self.state = "listening"
-                if self._pending_channel is not None:
-                    (ch,), self._pending_channel = self._pending_channel, None
-                    self.rx.select(ch)
                 pcm = self.rx.process(raw)
                 if pcm is not None and self.clients and self._loop:
                     self._loop.call_soon_threadsafe(self._send, pcm.tobytes())
