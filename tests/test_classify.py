@@ -1,6 +1,9 @@
+import gzip
+from pathlib import Path
+
 import numpy as np
 
-from specdash.assembler import Sweep
+from specdash.assembler import Sweep, SweepAssembler
 from specdash.classify import FrequencyGuide, SignalClassifier, detect, noise_floor
 
 
@@ -75,9 +78,71 @@ def test_spur_background_hides_receiver_spurs(tmp_path):
     assert 1475 in labels and 1450 not in labels
 
 
-def test_gps_band_signal_raises_alert():
-    snap = _run(1560e6, 25e3, 1600, lambda t: [(1575.42e6, 2e6, -60)], seconds=12)
+GPS_JAM = (1575.42e6, 2e6, -60)
+
+
+def test_gps_signal_that_appears_later_raises_alert():
+    snap = _run(1560e6, 25e3, 1600, lambda t: [GPS_JAM] if t > 1015 else [], seconds=35)
     assert snap["alerts"] and "GPS" in snap["alerts"][0]["label"]
+
+
+def test_gps_signal_present_from_start_is_possible_spur_until_background_learned():
+    snap = _run(1560e6, 25e3, 1600, lambda t: [GPS_JAM], seconds=20)
+    assert not snap["alerts"]
+    assert [i["label"] for i in snap["items"]] == ["Possible receiver spur (GPS L1 band)"]
+
+
+def test_gps_signal_present_from_start_alerts_once_background_is_learned():
+    rng = np.random.default_rng(3)
+    clf, t = SignalClassifier(), 0.0
+    clf.update(_sweep(1560e6, 25e3, 1600, t, [], rng))
+    clf.start_calibration()
+    for k in range(120):
+        t += 0.25
+        clf.update(_sweep(1560e6, 25e3, 1600, t, [] if k < 60 else [GPS_JAM], rng))
+    assert clf.background is not None and clf.snapshot()["alerts"]
+
+
+def test_calibration_only_applies_at_the_gain_it_was_learned_at(tmp_path):
+    rng = np.random.default_rng(5)
+    clf, t = SignalClassifier(), 0.0
+    clf.bg_dir, clf.gain = tmp_path, (32, 20, 0)
+
+    def feed(n):
+        nonlocal t
+        for _ in range(n):
+            t += 0.25
+            clf.update(_sweep(1400e6, 100e3, 1000, t, [(1450e6, 50e3, -70)], rng))
+
+    feed(5); clf.start_calibration(); feed(60)
+    assert clf.background is not None
+    clf.reset(); clf.gain = (16, 20, 0); feed(5)
+    assert clf.background is None
+    clf.reset(); clf.gain = (32, 20, 0); feed(5)
+    assert clf.background is not None
+
+
+def test_narrow_signal_in_tv_band_is_not_a_station():
+    snap = _run(530e6, 100e3, 300, lambda t: [(540e6, 200e3, -60)], seconds=10)
+    assert snap["items"] and all("TV station" not in i["label"] for i in snap["items"])
+    assert snap["items"][0]["confidence"] == "Low"
+
+
+def test_fm_band_survives_full_range_view():
+    # 1 MHz bins, unbroken energy across 47-107 MHz, as in the real full-range capture
+    snap = _run(1e6, 1e6, 1000, lambda t: [(77e6, 60e6, -50)], seconds=40, rate=1)
+    fm = [i for i in snap["items"] if 88e6 < i["f"] < 108e6]
+    assert fm and "FM radio" in fm[0]["label"]
+    assert not any("TV station" in i["label"] and i["bw"] > 20e6 for i in snap["items"])
+
+
+def test_comb_is_still_one_noise_source_when_zoomed_in():
+    # the real 236-247 MHz captures: ~200 kHz wide teeth every 550 kHz at 10 kHz bins
+    # and the 280-290 MHz one: teeth every 280 kHz
+    for spacing, width in ((0.55e6, 200e3), (0.28e6, 100e3)):
+        teeth = [(f, width, -60) for f in np.arange(236.2e6, 255e6, spacing)]
+        snap = _run(236e6, 10e3, 2000, lambda t: teeth, seconds=10, rate=20)
+        assert [i["category"] for i in snap["items"]] == ["noise"], spacing
 
 
 def test_unknown_signal_is_labeled_unidentified():
@@ -109,6 +174,22 @@ def test_fm_stations_on_channel_grid_are_not_a_comb():
     stations = [(f, 200e3, -45) for f in np.arange(91.1e6, 94.4e6, 0.4e6)]
     snap = _run(88e6, 25e3, 800, lambda t: stations, seconds=8, rate=20)
     assert all(i["category"] == "broadcast" for i in snap["items"])
+
+
+def test_real_fm_capture_is_stations_not_noise():
+    # the public sample: smoothing it lines strong stations up into a false comb
+    path = Path(__file__).resolve().parent.parent / "samples" / "fm-band-88-108MHz.csv.gz"
+    asm, clf, t = SweepAssembler(), SignalClassifier(), 0.0
+    with gzip.open(path, "rt") as f:
+        for line in f:
+            sweep = asm.feed(line)
+            if sweep:
+                t += 1 / 75
+                sweep.t = t
+                clf.update(sweep)
+    items = clf.snapshot()["items"]
+    assert {i["category"] for i in items} == {"broadcast"}
+    assert sum(i["confidence"] == "High" for i in items) >= 25
 
 
 def test_strong_station_on_top_of_a_comb_survives():

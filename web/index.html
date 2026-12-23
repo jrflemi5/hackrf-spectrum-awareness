@@ -39,7 +39,14 @@
           <option value="88,108,50000">FM broadcast</option>
           <option value="118,137,25000">Aircraft VHF</option>
           <option value="140,175,25000">VHF land/marine</option>
+          <option value="162,163,10000">NOAA Weather Radio</option>
+          <option value="174,216,100000">TV · VHF channels 7–13</option>
+          <option value="225,400,100000">Military air · 225–400 MHz</option>
+          <option value="225,285,100000">Local noise hunt · 225–285 MHz</option>
+          <option value="314,316,10000">Key fobs · 315 MHz</option>
           <option value="400,520,100000">UHF 400–520</option>
+          <option value="433,435,10000">Wireless sensors · 433 MHz</option>
+          <option value="470,608,100000">TV · UHF channels 14–36</option>
           <option value="600,1000,250000">Cellular low band</option>
           <option value="902,928,25000">ISM 915</option>
           <option value="1080,1100,50000">ADS-B 1090</option>
@@ -76,6 +83,19 @@
       <button id="apply" class="primary">Apply &amp; retune</button>
       <p class="hint" id="retune-hint">Drag across the spectrum to select a range.</p>
       <button id="sweep-sel" hidden>Sweep selection</button>
+    </section>
+
+    <section id="listen-box" hidden>
+      <h2>Listen</h2>
+      <button id="listen">▶ NOAA Weather Radio</button>
+      <div id="listen-on" hidden>
+        <p class="listen-now" id="listen-now" aria-live="polite"></p>
+        <label>Channel
+          <select id="listen-ch"><option value="">Strongest (automatic)</option></select>
+        </label>
+        <label>Volume<input id="listen-vol" type="range" min="0" max="1" step="0.01" value="0.7"></label>
+      </div>
+      <p class="hint" id="listen-hint">Pauses the sweep while you listen.</p>
     </section>
 
     <section>
@@ -128,6 +148,7 @@
   </aside>
 </main>
 
+<script src="/static/airlist.js"></script>
 <script src="/static/app.js"></script>
 </body>
 </html>

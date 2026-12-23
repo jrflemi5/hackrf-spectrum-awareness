@@ -10,7 +10,7 @@ from __future__ import annotations
 import collections
 import gzip
 import math
-import signal
+import re
 import subprocess
 import threading
 import time
@@ -22,6 +22,7 @@ import numpy as np
 
 from . import hackrf
 from .hackrf import SweepParams
+from .listen import HackRFIq, SimIq
 
 LineCallback = Callable[[str], None]
 RestartCallback = Callable[[], None]
@@ -58,6 +59,16 @@ class Source:
     @property
     def can_retune(self) -> bool:
         return False
+
+    def iq_source(self):
+        """Raw IQ for Listen mode, or None if this source can't provide it."""
+        return None
+
+    @property
+    def gain(self) -> tuple | None:
+        """(LNA dB, VGA dB, amp 0/1), or None if unknown."""
+        p = self.params
+        return (p.lna_db, p.vga_db, int(p.amp)) if p else None
 
     def status(self) -> dict:
         return {
@@ -115,6 +126,11 @@ class HackRFSweepSource(Source):
         self._terminate()
         super().stop()
 
+    def iq_source(self):
+        # hackrf_transfer ships next to hackrf_sweep
+        tool = hackrf.find_tool("hackrf_transfer", str(Path(self.tool).parent))
+        return HackRFIq(tool, self.params, self.serial) if tool else None
+
     def status(self) -> dict:
         s = super().status()
         s["stderr_tail"] = list(self.stderr_tail)[-8:]
@@ -124,23 +140,8 @@ class HackRFSweepSource(Source):
     # ---------------------------------------------------------------- internals
 
     def _terminate(self) -> None:
-        proc = self._proc
-        if not proc or proc.poll() is not None:
-            return
-        try:
-            if hackrf.IS_WINDOWS:
-                proc.send_signal(signal.CTRL_BREAK_EVENT)
-            else:
-                proc.send_signal(signal.SIGINT)
-            proc.wait(timeout=3)
-        except Exception:
-            pass
-        if proc.poll() is None:
-            proc.kill()
-            try:
-                proc.wait(timeout=3)
-            except Exception:
-                pass
+        if self._proc:
+            hackrf.stop_child(self._proc)
 
     def _watchdog(self, proc: subprocess.Popen) -> None:
         while proc.poll() is None and not self._stop.is_set():
@@ -263,6 +264,9 @@ class SimSource(Source):
             self.params = params
         self._retune.set()
 
+    def iq_source(self):
+        return SimIq()
+
     def _spectrum(self, f: np.ndarray, t: float, bin_hz: float) -> np.ndarray:
         rng = self._rng
         floor = -82 + 4 * np.log10(np.maximum(f, 1e6) / 1e9)  # gentle slope
@@ -286,7 +290,7 @@ class SimSource(Source):
             tone(fc, p + rng.normal(0, 0.7), 60e3)
         for lo in (491e6, 515e6, 557e6, 593e6):                     # UHF TV (6 MHz)
             block(lo, lo + 5.4e6, -62)
-        tone(162.475e6, -58, 6e3)                                   # NOAA weather radio
+        tone(162.55e6, -58, 6e3)                                    # NOAA weather radio
         tone(113.1e6, -66, 8e3)                                     # VOR beacon
         block(731e6, 746e6, -60)                                    # cell tower downlinks
         block(869e6, 879e6, -58)
@@ -370,6 +374,21 @@ class ReplaySource(Source):
         self.path = Path(path)
         self.speed = speed
         self.loop = loop
+        self._gain = self._read_gain()
+
+    @property
+    def gain(self) -> tuple | None:
+        return self._gain
+
+    def _read_gain(self) -> tuple | None:
+        """Recordings note their gain in the header line; older ones don't."""
+        opener = gzip.open if self.path.suffix == ".gz" else open
+        try:
+            with opener(self.path, "rt", encoding="utf-8") as f:
+                m = re.search(r"\bgain=(\d+)/(\d+)/([01])\b", f.readline())
+            return tuple(int(x) for x in m.groups()) if m else None
+        except (OSError, EOFError, UnicodeDecodeError):
+            return None
 
     def status(self) -> dict:
         s = super().status()

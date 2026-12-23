@@ -1,5 +1,5 @@
 {
- "_about": "Plain-language frequency guide used to identify signals. US allocations. Frequencies in MHz, widths in kHz. behavior: continuous (always on), intermittent (on and off), bursty (brief bursts). merge: treat all activity in the band as one entry (for hopping/bursty devices). Edit freely; 'local' entries override general ones. raster_khz: the band's channel spacing (evenly spaced real stations on it are not an electrical-noise comb). channel_grid_mhz: [first channel's lower edge, channel width]; wide blocks of adjacent occupied channels are split on this grid.",
+ "_about": "Plain-language frequency guide used to identify signals. US allocations. Frequencies in MHz, widths in kHz. behavior: continuous (always on), intermittent (on and off), bursty (brief bursts). merge: treat all activity in the band as one entry (for hopping/bursty devices). Edit freely; 'local' entries override general ones. raster_khz: the band's channel spacing (evenly spaced real stations on it are not an electrical-noise comb). channel_grid_mhz: [first channel's lower edge, channel width]; wide blocks of adjacent occupied channels are split on this grid. narrow: what to call a signal too narrow to be this service. alert_needs_background: hold the alert for steady signals until the receiver's own spurs have been learned.",
  "categories": {
   "alert": {
    "label": "Alerts",
@@ -81,7 +81,7 @@
   },
   {
    "id": "noaa_wx",
-   "f": 162.475,
+   "f": 162.55,
    "tol_khz": 15,
    "name": "NOAA Weather Radio",
    "category": "weather",
@@ -132,6 +132,12 @@
    "overlay": true,
    "name": "Over-the-air TV station (RF channel {tv})",
    "category": "broadcast",
+   "narrow": {
+    "below_khz": 2500,
+    "name": "Narrow signal in the TV band (RF channel {tv})",
+    "category": "unknown",
+    "desc": "Too narrow to be a TV station. It could be the strongest slice of a weak station, a wireless microphone, or the HackRF's own internal signal."
+   },
    "bw_khz": [
     4000,
     7000
@@ -150,6 +156,12 @@
    "overlay": true,
    "name": "FM radio station {fm}",
    "category": "broadcast",
+   "narrow": {
+    "below_khz": 80,
+    "name": "Possible weak station near {fm}",
+    "category": "broadcast",
+    "desc": "Narrower than a normal FM station. It could be a weak or distant station, or the edge of a strong one nearby."
+   },
    "bw_khz": [
     100,
     400
@@ -297,6 +309,12 @@
    "overlay": true,
    "name": "Over-the-air TV station (RF channel {tv})",
    "category": "broadcast",
+   "narrow": {
+    "below_khz": 2500,
+    "name": "Narrow signal in the TV band (RF channel {tv})",
+    "category": "unknown",
+    "desc": "Too narrow to be a TV station. It could be the strongest slice of a weak station, a wireless microphone, or the HackRF's own internal signal."
+   },
    "bw_khz": [
     4000,
     7000
@@ -447,6 +465,12 @@
    "overlay": true,
    "name": "Over-the-air TV station (RF channel {tv})",
    "category": "broadcast",
+   "narrow": {
+    "below_khz": 2500,
+    "name": "Narrow signal in the TV band (RF channel {tv})",
+    "category": "unknown",
+    "desc": "Too narrow to be a TV station. It could be the strongest slice of a weak station, a wireless microphone, or the HackRF's own internal signal."
+   },
    "bw_khz": [
     4000,
     7000
@@ -704,6 +728,7 @@
    "weight": 0.6,
    "name": "Signal in GPS band (L5)",
    "category": "navigation",
+   "alert_needs_background": true,
    "alert": "Possible GPS interference. Real GPS signals are too weak to show up on this display, so a steady visible signal in a GPS band is worth investigating. Zoom in to confirm; if it disappears, it was a receiver artifact.",
    "note": "Genuine GPS is below the noise floor, so a visible signal here is something else: a jammer, a faulty device, or a test transmitter.",
    "desc": "GPS satellite band. Genuine GPS sits below the noise floor, so anything visible here is not GPS."
@@ -717,6 +742,7 @@
    "weight": 0.6,
    "name": "Signal in GPS band (L2)",
    "category": "navigation",
+   "alert_needs_background": true,
    "alert": "Possible GPS interference. Real GPS signals are too weak to show up on this display, so a steady visible signal in a GPS band is worth investigating. Zoom in to confirm; if it disappears, it was a receiver artifact.",
    "note": "Genuine GPS is below the noise floor, so a visible signal here is something else: a jammer, a faulty device, or a test transmitter.",
    "desc": "GPS satellite band. Genuine GPS sits below the noise floor, so anything visible here is not GPS."
@@ -767,6 +793,7 @@
    "weight": 0.6,
    "name": "Signal in GPS band (L1)",
    "category": "navigation",
+   "alert_needs_background": true,
    "alert": "Possible GPS interference. Real GPS signals are too weak to show up on this display, so a steady visible signal in a GPS band is worth investigating. Zoom in to confirm; if it disappears, it was a receiver artifact.",
    "note": "Genuine GPS is below the noise floor, so a visible signal here is something else: a jammer, a faulty device, or a test transmitter.",
    "desc": "The main GPS band your phone and car use. Genuine GPS sits below the noise floor, so anything visible here is not GPS."

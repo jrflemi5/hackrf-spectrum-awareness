@@ -4,9 +4,9 @@ import time
 import numpy as np
 
 from specdash.assembler import SweepAssembler, parse_line
-from specdash.engine import pool_max
+from specdash.engine import Recorder, pool_max
 from specdash.hackrf import SweepParams
-from specdash.sources import SimSource
+from specdash.sources import ReplaySource, SimSource
 
 
 def _collect_sim_lines(params, sweeps=3):
@@ -63,3 +63,26 @@ def test_pool_max_keeps_peaks():
 def test_params_snap_to_hardware_steps():
     p = SweepParams.from_dict({"f_min_mhz": 100, "f_max_mhz": 200, "lna_db": 35, "vga_db": 21, "bin_width_hz": 10})
     assert p.lna_db == 32 and p.vga_db in (20, 22) and p.bin_width_hz == 2445
+
+
+def _line(lo_mhz, bin_hz=1_000_000):
+    n = 5_000_000 // bin_hz
+    return f"2026-12-11, 11:10:31.0, {lo_mhz * 1_000_000}, {(lo_mhz + 5) * 1_000_000}, {bin_hz}.00, 20, " + ", ".join(["-70"] * n)
+
+
+def test_leftover_lines_from_previous_setting_do_not_block_assembly():
+    sweep = [100, 110, 105, 115]
+    for leftovers in ([_line(11), _line(6)],                       # same bin width, other range
+                      [_line(11, 500_000), _line(6, 500_000)]):    # other bin width
+        asm = SweepAssembler()
+        out = [asm.feed(l) for l in leftovers + [_line(f) for f in sweep * 4]]
+        last = [s for s in out if s][-1]
+        assert last.start_hz == 100e6 and last.power_db.size == 20 and not np.isnan(last.power_db).any()
+
+
+def test_recording_remembers_its_gain(tmp_path):
+    rec = Recorder(tmp_path)
+    path = rec.start("88-108MHz", (24, 18, 1))
+    rec.write(_line(88) + "\n")
+    rec.stop()
+    assert ReplaySource(path).gain == (24, 18, 1)

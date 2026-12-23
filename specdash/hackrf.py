@@ -12,6 +12,7 @@ from __future__ import annotations
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 from dataclasses import asdict, dataclass, field
@@ -281,6 +282,23 @@ def bind_child_lifetime(proc: subprocess.Popen) -> None:
         k32.AssignProcessToJobObject(_job_handle, wintypes.HANDLE(int(proc._handle)))
     except Exception:
         pass  # best effort; the run.ps1 stale-process sweep is the backstop
+
+
+def stop_child(proc: subprocess.Popen) -> None:
+    """Ask a HackRF tool to stop so it releases the radio; kill it if it won't."""
+    if proc.poll() is not None:
+        return
+    try:
+        proc.send_signal(signal.CTRL_BREAK_EVENT if IS_WINDOWS else signal.SIGINT)
+        proc.wait(timeout=3)
+    except Exception:
+        pass
+    if proc.poll() is None:
+        proc.kill()
+        try:
+            proc.wait(timeout=3)
+        except Exception:
+            pass
 
 
 def popen_kwargs() -> dict:

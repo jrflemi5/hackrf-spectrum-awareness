@@ -13,6 +13,9 @@ const S = {
   paused: false,
   guide: { categories: {}, bands: [] },
   signals: null,        // latest identification snapshot from the server
+  view: [],             // the same signals, steadied for display (see airlist.js)
+  onlyCats: new Set(),  // category chips switched on; empty = show everything
+  openGroups: new Set(), // folded rows the user has opened
   selId: null,          // signal selected in the "On the air" list
   hoverId: null,        // signal hovered in the list
   showRecent: true,
@@ -101,10 +104,11 @@ function niceStep(range, target) {
 }
 
 // ------------------------------------------------------------------ data handling
+const air = new AirList();
 function onMeta(m) {
   S.meta = m;
   S.live = new Float32Array(m.n).fill(NaN);
-  S.avg = null; S.max = null; S.sel = null; S.selId = null; S.signals = null;
+  S.avg = null; S.max = null; S.sel = null; S.selId = null; S.signals = null; S.view = []; air.clear();
   $("sweep-sel").hidden = true;
   wctx.fillStyle = "#000"; wctx.fillRect(0, 0, wf.width, wf.height);
   buildColMap();
@@ -269,9 +273,9 @@ function drawBands(p) {
 function drawSignals(p) {
   if (!S.signals) return;
   const f0 = fStart(), f1 = f0 + fSpan();
-  const items = S.signals.items.filter((it) => it.active && it.f_hi >= f0 && it.f_lo <= f1);
+  const items = visible().filter((it) => it.state !== "recent" && it.f_hi >= f0 && it.f_lo <= f1);
   const focus = S.hoverId ?? S.selId;
-  for (const it of S.signals.items) {
+  for (const it of visible()) {
     if (it.id !== focus || it.f_hi < f0 || it.f_lo > f1) continue;
     const xa = Math.max(p.x, fToX(it.f_lo)), xb = Math.min(p.x + p.w, fToX(it.f_hi));
     const w = Math.max(3 * dpr, xb - xa), x = xb - xa < 3 * dpr ? (xa + xb) / 2 - 1.5 * dpr : xa;
@@ -289,10 +293,14 @@ function drawSignals(p) {
   const placed = [];
   sctx.font = `${10 * dpr}px ui-monospace, Consolas, monospace`;
   sctx.textBaseline = "middle"; sctx.textAlign = "left";
-  const byStrength = [...items].sort((a, b) => (b.alert ? 1 : 0) - (a.alert ? 1 : 0) || b.snr_db - a.snr_db);
+  const byStrength = [...items].sort((a, b) => (b.alert ? 1 : 0) - (a.alert ? 1 : 0) || b.rank - a.rank || a.sortF - b.sortF);
   // tags sit in up to 4 lanes along the top of the plot, with a thin leader to the peak
   const lanes = 4;
   for (const it of byStrength) {
+    // signals folded into one row in the list share one tag here
+    if (!it.alert && it.id !== focus && placed.some((r) => r.label === it.label) &&
+        items.filter((o) => o.label === it.label).length >= GROUP_MIN) continue;
+    sctx.globalAlpha = it.state === "on" ? 1 : 0.45;
     const x = fToX(it.f);
     const text = shortLabel(it.label);
     const tw = sctx.measureText(text).width + 10 * dpr;
@@ -303,7 +311,7 @@ function drawSignals(p) {
     }
     if (lane < 0) continue;
     const y = p.y + (11 + 17 * lane) * dpr;
-    placed.push({ x: lx, w: tw, lane });
+    placed.push({ x: lx, w: tw, lane, label: it.label });
     const col = catColor(it.alert ? "alert" : it.category);
     const peakY = Math.max(y + 8 * dpr, dbToY(it.peak_db) - 3 * dpr);
     sctx.strokeStyle = catColor(it.alert ? "alert" : it.category, 0.35);
@@ -317,6 +325,7 @@ function drawSignals(p) {
     sctx.fillStyle = it.id === focus ? "#ffffff" : "#dfe6ea";
     sctx.fillText(text, lx + 6 * dpr, y);
   }
+  sctx.globalAlpha = 1;
 }
 
 function shortLabel(label) {
@@ -337,6 +346,11 @@ function shortLabel(label) {
     .replace(/^Air traffic control radio/, "ATC")
     .replace(/^Aircraft transponders \/ ADS-B \(1090\)/, "Aircraft (ADS-B)")
     .replace(/^Unidentified signal at /, "? ")
+    .replace(/^Broad activity in the (.+) band$/, "$1 (broad)")
+    .replace(/^Broad activity \((.+)\)$/, "$1 (broad)")
+    .replace(/^Narrow signal in the TV band \(RF channel (\d+)\)/, "? in TV ch $1")
+    .replace(/^Possible weak station near (near )?/, "FM? ")
+    .replace(/^Possible receiver spur \((.+) band\)/, "Spur? $1")
     .slice(0, 28);
 }
 
@@ -344,8 +358,8 @@ function signalAt(hz) {
   if (!S.signals) return null;
   const pad = S.meta.bin_hz * 2;
   let best = null;
-  for (const it of S.signals.items) {
-    if (!it.active || hz < it.f_lo - pad || hz > it.f_hi + pad) continue;
+  for (const it of visible()) {
+    if (it.state === "recent" || hz < it.f_lo - pad || hz > it.f_hi + pad) continue;
     if (!best || it.bw < best.bw) best = it;
   }
   return best;
@@ -510,6 +524,7 @@ $("record").onclick = async () => {
 };
 window.addEventListener("keydown", (e) => {
   if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+  if (e.code === "Space" && e.target.classList.contains("chip")) return;   // Space presses the chip
   if (e.code === "Space") { e.preventDefault(); togglePause(); }
   else if (e.key === "a" || e.key === "A") autoScale();
   else if (e.key === "r" || e.key === "R") resetTraces();
@@ -528,6 +543,7 @@ function fmtFreq(it) {
 function onSignals(snap) {
   if (S.bgWatch && snap.background && snap.background.state === "learned") { S.bgWatch = false; bgJustLearned = Date.now() + 20000; }
   S.signals = snap;
+  S.view = air.update(snap, Date.now(), (from, to) => { if (S.selId === from) S.selId = to; if (S.hoverId === from) S.hoverId = to; });
   renderBackground(snap.background);
   S.dirty = true;
   renderAir();
@@ -543,58 +559,111 @@ function selectSignal(id, scroll) {
   }
 }
 
+// Signals that pass the category chips. Alerts always do.
+const visible = () => S.view.filter((it) => !S.onlyCats.size || it.alert || S.onlyCats.has(it.category));
+
+// Three or more rows with the same name fold into one, so a busy band is one steady line.
+const GROUP_MIN = 3;
+
+function sigRow(it) {
+  const col = catColor(it.alert ? "alert" : it.category), sel = it.id === S.selId;
+  const ago = it.last_seen_s < 60 ? `${Math.max(10, Math.ceil(it.last_seen_s / 10) * 10)} s` : `${Math.round(it.last_seen_s / 60)} min`;
+  const when = it.state === "on" ? `<span class="dot-live"></span>${it.behavior_text}`
+    : it.state === "quiet" ? `<span class="dot-live quiet"></span>quiet now` : `last heard ${ago} ago`;
+  let html = `<div class="sig${sel ? " sel" : ""}${it.state === "on" ? "" : it.state === "quiet" ? " quiet" : " off"}" data-id="${it.id}" style="--c:${col}">
+    <div class="top"><span class="name">${esc(it.label)}</span><span class="conf ${it.confidence}">${it.confidence}</span></div>
+    <div class="meta">${fmtFreq(it)} · ${when} · ${it.strength}</div>`;
+  if (sel) {
+    html += `<div class="more">${esc(it.desc)}
+      <div class="lbl">Why we think so</div>
+      <ul>${it.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>
+      <div class="lbl">Measured</div>
+      <div>${fmtBw(it.bw)} wide · ${it.snr_db.toFixed(0)} dB above the noise · on ${Math.round(it.presence * 100)}% of the last 20 s</div>
+      <div class="acts" style="margin-top:8px">
+        <button data-act="zoom" data-id="${it.id}" ${S.status && S.status.can_retune ? "" : "disabled"}>Zoom in</button>
+        ${S.status && S.status.can_listen && it.f > 162.39e6 && it.f < 162.56e6 ? `<button data-act="listen">▶ Listen</button>` : ""}
+      </div></div>`;
+  }
+  return html + `</div>`;
+}
+
+function groupRow(key, list) {
+  const open = S.openGroups.has(key) || list.some((it) => it.id === S.selId);
+  const on = list.filter((it) => it.state === "on").length;
+  const lo = Math.min(...list.map((it) => it.sortF)) / 1e6, hi = Math.max(...list.map((it) => it.sortF)) / 1e6;
+  return `<div class="sig fold${on ? "" : " quiet"}" data-group="${esc(key)}" style="--c:${catColor(list[0].category)}">
+    <div class="top"><span class="name">${open ? "▾" : "▸"} ${esc(list[0].label)}</span><span class="n">×${list.length}</span></div>
+    <div class="meta">${lo.toFixed(1)}–${hi.toFixed(1)} MHz · ${on ? `<span class="dot-live"></span>${on} on now` : `<span class="dot-live quiet"></span>quiet now`}</div>
+  </div>` + (open ? `<div class="folded">${list.map(sigRow).join("")}</div>` : "");
+}
+
+function setHtml(id, html) {   // leave the page alone when nothing changed
+  const el = $(id);
+  if (el._html === html) return;
+  const cat = el.contains(document.activeElement) ? document.activeElement.dataset.cat : undefined;
+  el._html = html; el.innerHTML = html;
+  const again = cat && el.querySelector(`[data-cat="${cat}"]`);
+  if (again) again.focus({ preventScroll: true });   // keep keyboard focus on a category chip
+}
+
 function renderAir() {
   const snap = S.signals;
   if (!snap) return;
   const cats = S.guide.categories;
 
-  $("air-alerts").innerHTML = snap.alerts.map((a) =>
-    `<div class="alert" data-id="${a.id}"><b>⚠ ${esc(a.label)} · ${(a.f / 1e6).toFixed(1)} MHz</b><span>${esc(a.text)}</span></div>`).join("");
-  $("air-summary").innerHTML = snap.summary.map((c) =>
-    `<span class="chip"><i style="background:${catColor(c.category)}"></i>${esc(c.label)} <em>${c.count}</em></span>`).join("");
+  setHtml("air-alerts", snap.alerts.map((a) =>
+    `<div class="alert" data-id="${a.id}"><b>⚠ ${esc(a.label)} · ${(a.f / 1e6).toFixed(1)} MHz</b><span>${esc(a.text)}</span></div>`).join(""));
   const note = $("air-note");
   note.hidden = !snap.note; note.textContent = snap.note || "";
 
-  const items = snap.items.filter((it) => it.active || S.showRecent);
-  if (!items.length) {
-    $("air-list").innerHTML = `<p class="hint empty">Nothing above the noise floor yet. Signals appear after a few sweeps.</p>`;
+  const live = S.view.filter((it) => it.state !== "recent");
+  const order = Object.keys(cats), rankOf = (c) => (order.indexOf(c) + 1 || 99);
+  const sorted = (list) => [...new Set(list)].sort((a, b) => rankOf(a) - rankOf(b));
+  // a chip that's switched on stays, even when nothing in its category is on the air
+  setHtml("air-summary", sorted([...live.map((it) => it.category), ...S.onlyCats]).map((c) =>
+    `<button class="chip" data-cat="${esc(c)}" aria-pressed="${S.onlyCats.has(c)}" title="Show only this"><i style="background:${catColor(c)}"></i>${esc((cats[c] || {}).label || c)} <em>${live.filter((it) => it.category === c).length}</em></button>`).join("") +
+    (S.onlyCats.size ? `<button class="chip all" data-cat="">Show all</button>` : ""));
+
+  const listed = visible().filter((it) => it.state !== "recent");
+  const sections = sorted(listed.map((it) => it.category)).map((c) => [c, `<div class="grp"><i style="background:${catColor(c)}"></i>${esc((cats[c] || {}).label || c)}</div>`,
+    listed.filter((it) => it.category === c)]);
+  const recent = S.showRecent ? visible().filter((it) => it.state === "recent") : [];
+  if (recent.length) sections.push(["_recent", `<div class="grp">Recently heard</div>`, recent]);
+  if (!sections.length) {
+    setHtml("air-list", S.onlyCats.size ? `<p class="hint empty">Nothing in the selected categories right now.</p>`
+      : `<p class="hint empty">Nothing above the noise floor yet. Signals appear after a few sweeps.</p>`);
     return;
   }
-  let html = "", lastCat = null;
-  for (const it of items) {
-    const cat = it.active ? it.category : "_recent";
-    if (cat !== lastCat) {
-      html += cat === "_recent"
-        ? `<div class="grp">Recently heard</div>`
-        : `<div class="grp"><i style="background:${catColor(cat)}"></i>${esc((cats[cat] || {}).label || cat)}</div>`;
-      lastCat = cat;
+  let html = "";
+  for (const [cat, head, list] of sections) {
+    html += head;
+    list.sort((a, b) => a.sortF - b.sortF);
+    const done = new Set();
+    for (const it of list) {
+      const same = list.filter((o) => o.label === it.label && !o.alert);
+      if (it.alert || same.length < GROUP_MIN) { html += sigRow(it); continue; }
+      if (done.has(it.label)) continue;
+      done.add(it.label);
+      html += groupRow(cat + "|" + it.label, same);
     }
-    const col = catColor(it.alert ? "alert" : it.category);
-    const sel = it.id === S.selId;
-    const when = it.active ? `<span class="dot-live"></span>${it.behavior_text}` : `last heard ${Math.round(it.last_seen_s)} s ago`;
-    html += `<div class="sig${sel ? " sel" : ""}${it.active ? "" : " off"}" data-id="${it.id}" style="--c:${col}">
-      <div class="top"><span class="name">${esc(it.label)}</span><span class="conf ${it.confidence}">${it.confidence}</span></div>
-      <div class="meta">${fmtFreq(it)} · ${when} · ${it.strength}</div>`;
-    if (sel) {
-      html += `<div class="more">${esc(it.desc)}
-        <div class="lbl">Why we think so</div>
-        <ul>${it.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>
-        <div class="lbl">Measured</div>
-        <div>${fmtBw(it.bw)} wide · ${it.snr_db.toFixed(0)} dB above the noise · on ${Math.round(it.presence * 100)}% of the last 20 s</div>
-        <div class="acts" style="margin-top:8px">
-          <button data-act="zoom" data-id="${it.id}" ${S.status && S.status.can_retune ? "" : "disabled"}>Zoom in</button>
-        </div></div>`;
-    }
-    html += `</div>`;
   }
-  $("air-list").innerHTML = html;
+  setHtml("air-list", html);
 }
 
+$("air-summary").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-cat]");
+  if (!b) return;
+  const c = b.dataset.cat;
+  if (!c) S.onlyCats.clear();
+  else if (!S.onlyCats.delete(c)) S.onlyCats.add(c);
+  renderAir(); S.dirty = true;
+});
 $("air-list").addEventListener("click", (e) => {
   const act = e.target.closest("button[data-act]");
   if (act) {
     e.stopPropagation();
-    const it = S.signals.items.find((x) => x.id === +act.dataset.id);
+    if (act.dataset.act === "listen") { listen(true); return; }
+    const it = S.view.find((x) => x.id === +act.dataset.id);
     if (it && act.dataset.act === "zoom") {
       const pad = Math.max(it.f_hi - it.f_lo, 1e6) * 1.5;
       zoomTo(it.f_lo - pad, it.f_hi + pad);
@@ -602,11 +671,17 @@ $("air-list").addEventListener("click", (e) => {
     return;
   }
   const row = e.target.closest(".sig");
+  if (row && row.dataset.group !== undefined) {
+    const key = row.dataset.group, inside = S.view.some((it) => it.id === S.selId && key.endsWith("|" + it.label));
+    if (S.openGroups.has(key) || inside) { S.openGroups.delete(key); if (inside) S.selId = null; } else S.openGroups.add(key);
+    renderAir(); S.dirty = true;
+    return;
+  }
   if (row) selectSignal(+row.dataset.id);
 });
 $("air-list").addEventListener("mouseover", (e) => {
   const row = e.target.closest(".sig");
-  const id = row ? +row.dataset.id : null;
+  const id = row && row.dataset.id ? +row.dataset.id : null;
   if (id !== S.hoverId) { S.hoverId = id; S.dirty = true; }
 });
 $("air-list").addEventListener("mouseleave", () => { S.hoverId = null; S.dirty = true; });
@@ -658,6 +733,89 @@ $("bg-box").addEventListener("click", async (e) => {
   renderBackground((S.signals && S.signals.background) || { state: "none" });
 });
 
+// ------------------------------------------------------------------ listen
+const player = { ctx: null, gain: null, ws: null, next: 0, rate: 25000 };
+const LEAD_S = 0.3;      // audio queued ahead, to ride out hiccups
+
+function playPcm(buf) {
+  const { ctx, gain, rate } = player;
+  if (!ctx) return;
+  const pcm = new Int16Array(buf), out = ctx.createBuffer(1, pcm.length, rate), ch = out.getChannelData(0);
+  for (let i = 0; i < pcm.length; i++) ch[i] = pcm[i] / 32768;
+  const now = ctx.currentTime;
+  if (player.next < now + 0.02) player.next = now + LEAD_S;      // starting, or ran dry
+  if (player.next > now + 1.5) return;                           // fell behind (tab slept): skip ahead
+  const src = ctx.createBufferSource();
+  src.buffer = out; src.connect(gain); src.start(player.next);
+  player.next += out.duration;
+}
+function stopAudio() {
+  if (player.ws) { player.ws.onclose = null; player.ws.close(); player.ws = null; }
+  if (player.ctx) { player.ctx.close(); player.ctx = null; }
+}
+async function listen(on) {
+  const btn = $("listen");
+  btn.disabled = true;
+  if (on) {
+    // created inside the click, or the browser won't let it make sound
+    const ctx = new AudioContext(), gain = ctx.createGain();
+    gain.gain.value = +$("listen-vol").value; gain.connect(ctx.destination);
+    stopAudio();
+    Object.assign(player, { ctx, gain, next: 0 });
+    $("listen-hint").textContent = "Switching the radio over…";
+  } else stopAudio();
+  try {
+    const j = await postListen({ on });
+    if (on) {
+      player.rate = j.audio_rate;
+      const ws = player.ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws/audio`);
+      ws.binaryType = "arraybuffer";
+      ws.onmessage = (ev) => playPcm(ev.data);
+      ws.onclose = stopAudio;
+    }
+  } catch (err) {
+    stopAudio();
+    showBanner("Couldn't listen: " + err.message, true);
+    setTimeout(() => showBanner(""), 6000);
+  } finally { btn.disabled = false; $("listen-hint").textContent = "Pauses the sweep while you listen."; }
+}
+async function postListen(body) {
+  const r = await fetch("/api/listen", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.detail || r.statusText);
+  return j;
+}
+$("listen").onclick = () => listen(!(S.status && S.status.listen && player.ctx));
+$("listen-vol").oninput = () => { if (player.gain) player.gain.gain.value = +$("listen-vol").value; };
+$("listen-ch").onchange = () => {
+  const v = $("listen-ch").value;
+  postListen({ on: true, mhz: v ? +v : null }).catch(() => {});
+};
+
+function renderListen(s) {
+  const L = s.listen;
+  $("listen-box").hidden = !s.can_listen;
+  $("listen-on").hidden = !L;
+  $("listen").textContent = L && player.ctx ? "■ Stop listening" : L ? "▶ Join the audio" : "▶ NOAA Weather Radio";
+  $("listen").classList.toggle("active", !!L);
+  if (!L) return;
+  const sel = $("listen-ch");
+  if (sel.options.length === 1) for (const c of L.channels) sel.add(new Option("", c.mhz));
+  L.channels.forEach((c, i) => {
+    const text = `${c.mhz.toFixed(3)} MHz${c.db >= 8 ? ` · ${Math.round(c.db)} dB` : ""}`;
+    if (sel.options[i + 1].textContent !== text) sel.options[i + 1].textContent = text;
+  });
+  if (document.activeElement !== sel) sel.value = L.auto ? "" : String(L.channel_mhz);
+  let t = "Tuning in…";
+  if (L.channel_mhz !== null) {
+    t = L.heard ? `Hearing ${L.channel_mhz.toFixed(3)} MHz, ${Math.round(L.level_db)} dB above the noise.`
+      : L.auto ? "No NOAA station heard on any channel. Check the antenna, or move it near a window."
+      : `Nothing heard on ${L.channel_mhz.toFixed(3)} MHz.`;
+    if (L.clip_pct >= 1) t += " The signal is overloading the radio; stop, lower LNA or VGA, and try again.";
+  }
+  if ($("listen-now").textContent !== t) $("listen-now").textContent = t;
+}
+
 // ------------------------------------------------------------------ status
 function showBanner(text, bad) {
   const b = $("banner");
@@ -674,8 +832,9 @@ function pill(id, cls, text) {
 function onStatus(s) {
   S.status = s;
   pill("p-src", null, s.source + (s.file ? ` · ${s.file}` : ""));
+  renderListen(s);
   const st = s.stale && s.state === "running" ? "stalled" : s.state;
-  pill("p-state", st === "running" ? "ok" : st === "starting" ? "warn" : "bad", st);
+  pill("p-state", st === "running" || st === "listening" ? "ok" : st === "starting" ? "warn" : "bad", st);
   $("p-rate").textContent = s.sweep_rate ? s.sweep_rate.toFixed(1) : "—";
   $("p-swarm").hidden = !s.swarm_notebook;
   const rec = $("p-rec");
@@ -694,7 +853,13 @@ function onStatus(s) {
   if (s.params && !S.editing) setControls(s.params);
   if (!s.params) { for (const id of ["fmin", "fmax", "vga"]) $(id).value = ""; $("lna").value = ""; }
 
-  if (s.state === "backoff" || s.state === "error") {
+  if (s.state === "listening") showBanner("Listening to NOAA Weather Radio. The sweep is paused, so the spectrum below is frozen.");
+  else if (s.listen_error && s.listen_error !== S.shownListenError) {
+    S.shownListenError = s.listen_error;
+    showBanner("Stopped listening: " + s.listen_error, true);
+    S.holdBanner = Date.now() + 12000;
+  } else if (Date.now() < (S.holdBanner || 0)) { /* leave it up long enough to read */ }
+  else if (s.state === "backoff" || s.state === "error") {
     const tail = (s.stderr_tail || []).slice(-3).join("\n");
     showBanner(`${s.message}${tail && !s.message.includes(tail) ? "\n" + tail : ""}`, true);
   } else if (s.state === "starting") showBanner("Starting hackrf_sweep…  " + (s.message || ""));

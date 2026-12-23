@@ -1,0 +1,3887 @@
+{
+ "fm-band-88-108MHz.csv.gz": {
+  "items": [
+   {
+    "label": "Possible weak station near 88.3 FM",
+    "mhz": 88.31,
+    "bw_khz": 25,
+    "snr": 6.1,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 88.5 FM",
+    "mhz": 88.57,
+    "bw_khz": 99,
+    "snr": 19.1,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 88.7 FM",
+    "mhz": 88.71,
+    "bw_khz": 25,
+    "snr": 6.1,
+    "conf": "Low",
+    "behavior": "intermittent",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 88.9 FM",
+    "mhz": 88.88,
+    "bw_khz": 25,
+    "snr": 6.2,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 89.1 FM",
+    "mhz": 89.1,
+    "bw_khz": 67,
+    "snr": 9.5,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 89.5 FM",
+    "mhz": 89.51,
+    "bw_khz": 373,
+    "snr": 29.7,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 89.9 FM",
+    "mhz": 89.9,
+    "bw_khz": 25,
+    "snr": 6.4,
+    "conf": "Low",
+    "behavior": "intermittent",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 90.1 FM",
+    "mhz": 90.0,
+    "bw_khz": 25,
+    "snr": 6.2,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 90.3 FM",
+    "mhz": 90.3,
+    "bw_khz": 298,
+    "snr": 26.9,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 90.9 FM",
+    "mhz": 90.91,
+    "bw_khz": 51,
+    "snr": 12.4,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 91.1 FM",
+    "mhz": 91.12,
+    "bw_khz": 25,
+    "snr": 6.1,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 91.5 FM",
+    "mhz": 91.5,
+    "bw_khz": 405,
+    "snr": 31.9,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 92.3 FM",
+    "mhz": 92.31,
+    "bw_khz": 398,
+    "snr": 32.2,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 92.7 FM",
+    "mhz": 92.69,
+    "bw_khz": 75,
+    "snr": 7.2,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 93.3 FM",
+    "mhz": 93.3,
+    "bw_khz": 398,
+    "snr": 39.4,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 93.9 FM",
+    "mhz": 93.84,
+    "bw_khz": 461,
+    "snr": 13.1,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 94.1 FM",
+    "mhz": 94.1,
+    "bw_khz": 69,
+    "snr": 9.2,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 94.5 FM",
+    "mhz": 94.51,
+    "bw_khz": 423,
+    "snr": 33.8,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 94.9 FM",
+    "mhz": 94.97,
+    "bw_khz": 250,
+    "snr": 14.0,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 95.5 FM",
+    "mhz": 95.51,
+    "bw_khz": 422,
+    "snr": 43.2,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 96.1 FM",
+    "mhz": 96.09,
+    "bw_khz": 267,
+    "snr": 12.4,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 96.9 FM",
+    "mhz": 96.89,
+    "bw_khz": 423,
+    "snr": 41.7,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 97.3 FM",
+    "mhz": 97.22,
+    "bw_khz": 33,
+    "snr": 9.0,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 97.3 FM",
+    "mhz": 97.36,
+    "bw_khz": 29,
+    "snr": 6.8,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 97.5 FM",
+    "mhz": 97.5,
+    "bw_khz": 50,
+    "snr": 6.7,
+    "conf": "Low",
+    "behavior": "intermittent",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 97.9 FM",
+    "mhz": 97.89,
+    "bw_khz": 247,
+    "snr": 30.5,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 98.1 FM",
+    "mhz": 98.19,
+    "bw_khz": 25,
+    "snr": 7.2,
+    "conf": "Low",
+    "behavior": "intermittent",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 98.3 FM",
+    "mhz": 98.33,
+    "bw_khz": 50,
+    "snr": 8.3,
+    "conf": "Low",
+    "behavior": "intermittent",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 98.7 FM",
+    "mhz": 98.71,
+    "bw_khz": 398,
+    "snr": 35.7,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 99.9 FM",
+    "mhz": 99.91,
+    "bw_khz": 373,
+    "snr": 40.1,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 100.3 FM",
+    "mhz": 100.29,
+    "bw_khz": 149,
+    "snr": 10.3,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 100.7 FM",
+    "mhz": 100.7,
+    "bw_khz": 423,
+    "snr": 37.5,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 101.1 FM",
+    "mhz": 101.11,
+    "bw_khz": 50,
+    "snr": 8.5,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 101.5 FM",
+    "mhz": 101.5,
+    "bw_khz": 423,
+    "snr": 37.3,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 101.9 FM",
+    "mhz": 101.89,
+    "bw_khz": 124,
+    "snr": 14.3,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 102.5 FM",
+    "mhz": 102.5,
+    "bw_khz": 398,
+    "snr": 38.5,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 103.1 FM",
+    "mhz": 103.09,
+    "bw_khz": 25,
+    "snr": 8.3,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 103.3 FM",
+    "mhz": 103.33,
+    "bw_khz": 50,
+    "snr": 8.5,
+    "conf": "Low",
+    "behavior": "intermittent",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 103.5 FM",
+    "mhz": 103.51,
+    "bw_khz": 200,
+    "snr": 13.4,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 103.9 FM",
+    "mhz": 103.91,
+    "bw_khz": 124,
+    "snr": 11.5,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 104.1 FM",
+    "mhz": 104.17,
+    "bw_khz": 50,
+    "snr": 8.1,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 104.7 FM",
+    "mhz": 104.7,
+    "bw_khz": 423,
+    "snr": 37.1,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 105.3 FM",
+    "mhz": 105.27,
+    "bw_khz": 91,
+    "snr": 9.8,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 105.5 FM",
+    "mhz": 105.54,
+    "bw_khz": 117,
+    "snr": 11.9,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 105.9 FM",
+    "mhz": 105.9,
+    "bw_khz": 199,
+    "snr": 16.1,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 106.1 FM",
+    "mhz": 106.11,
+    "bw_khz": 50,
+    "snr": 8.7,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 106.5 FM",
+    "mhz": 106.45,
+    "bw_khz": 387,
+    "snr": 18.7,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 106.7 FM",
+    "mhz": 106.66,
+    "bw_khz": 66,
+    "snr": 9.5,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 107.1 FM",
+    "mhz": 107.08,
+    "bw_khz": 457,
+    "snr": 10.7,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 107.3 FM",
+    "mhz": 107.22,
+    "bw_khz": 771,
+    "snr": 10.8,
+    "conf": "Medium",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 107.5 FM",
+    "mhz": 107.42,
+    "bw_khz": 1058,
+    "snr": 12.1,
+    "conf": "Medium",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 107.7 FM",
+    "mhz": 107.72,
+    "bw_khz": 523,
+    "snr": 10.9,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   }
+  ]
+ },
+ "sweep_20261211_103030_1080-1100MHz.csv.gz": {
+  "items": [
+   {
+    "label": "Aircraft transponders / ADS-B (1090)",
+    "mhz": 1090.32,
+    "bw_khz": 149,
+    "snr": 17.9,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   }
+  ]
+ },
+ "sweep_20261211_103100_1-6000MHz.csv.gz": {
+  "items": [
+   {
+    "label": "Shortwave / HF radio",
+    "mhz": 5.5,
+    "bw_khz": 1000,
+    "snr": 16.8,
+    "conf": "Low",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Shortwave / HF radio",
+    "mhz": 17.7,
+    "bw_khz": 14970,
+    "snr": 32.9,
+    "conf": "Low",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Shortwave / HF radio",
+    "mhz": 28.22,
+    "bw_khz": 3000,
+    "snr": 20.2,
+    "conf": "Low",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Broad activity (Low-band VHF two-way radio)",
+    "mhz": 42.35,
+    "bw_khz": 23948,
+    "snr": 25.6,
+    "conf": "Low",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Broad activity in the TV (VHF) band",
+    "mhz": 66.46,
+    "bw_khz": 33638,
+    "snr": 30.3,
+    "conf": "Low",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Broad activity in the FM radio band",
+    "mhz": 97.77,
+    "bw_khz": 20066,
+    "snr": 31.0,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Aircraft navigation beacon",
+    "mhz": 109.55,
+    "bw_khz": 3000,
+    "snr": 14.2,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Aircraft navigation beacon",
+    "mhz": 115.18,
+    "bw_khz": 1980,
+    "snr": 12.8,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Air traffic control radio (~120.1 MHz)",
+    "mhz": 120.1,
+    "bw_khz": 1990,
+    "snr": 14.3,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Two-way radio (VHF)",
+    "mhz": 160.05,
+    "bw_khz": 1993,
+    "snr": 11.0,
+    "conf": "Low",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 7)",
+    "mhz": 176.93,
+    "bw_khz": 3915,
+    "snr": 13.4,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 8)",
+    "mhz": 182.96,
+    "bw_khz": 5025,
+    "snr": 11.9,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 10)",
+    "mhz": 195.35,
+    "bw_khz": 6021,
+    "snr": 14.7,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Broad activity in the Military air band",
+    "mhz": 241.29,
+    "bw_khz": 32747,
+    "snr": 23.6,
+    "conf": "Low",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Broad activity in the Military air band",
+    "mhz": 272.95,
+    "bw_khz": 15179,
+    "snr": 13.6,
+    "conf": "Low",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Military aviation radio",
+    "mhz": 318.63,
+    "bw_khz": 5156,
+    "snr": 11.9,
+    "conf": "Low",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Federal government radio",
+    "mhz": 407.07,
+    "bw_khz": 4460,
+    "snr": 11.8,
+    "conf": "Low",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Federal government radio",
+    "mhz": 416.5,
+    "bw_khz": 1000,
+    "snr": 9.7,
+    "conf": "Low",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 15)",
+    "mhz": 479.0,
+    "bw_khz": 6002,
+    "snr": 22.6,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 16)",
+    "mhz": 485.0,
+    "bw_khz": 5847,
+    "snr": 21.8,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 17)",
+    "mhz": 491.0,
+    "bw_khz": 6000,
+    "snr": 29.8,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 18)",
+    "mhz": 497.0,
+    "bw_khz": 6000,
+    "snr": 27.3,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 19)",
+    "mhz": 503.0,
+    "bw_khz": 4137,
+    "snr": 17.4,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 20)",
+    "mhz": 509.0,
+    "bw_khz": 6018,
+    "snr": 32.5,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 21)",
+    "mhz": 515.0,
+    "bw_khz": 3000,
+    "snr": 16.7,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 22)",
+    "mhz": 521.0,
+    "bw_khz": 5997,
+    "snr": 17.7,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 23)",
+    "mhz": 527.0,
+    "bw_khz": 5997,
+    "snr": 21.6,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 24)",
+    "mhz": 533.0,
+    "bw_khz": 6000,
+    "snr": 22.9,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 25)",
+    "mhz": 539.0,
+    "bw_khz": 5400,
+    "snr": 16.5,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 26)",
+    "mhz": 545.0,
+    "bw_khz": 6000,
+    "snr": 28.2,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 27)",
+    "mhz": 551.0,
+    "bw_khz": 6000,
+    "snr": 31.0,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 28)",
+    "mhz": 557.0,
+    "bw_khz": 5999,
+    "snr": 23.1,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 29)",
+    "mhz": 563.0,
+    "bw_khz": 6002,
+    "snr": 32.8,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 31)",
+    "mhz": 575.0,
+    "bw_khz": 6004,
+    "snr": 26.7,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 32)",
+    "mhz": 581.0,
+    "bw_khz": 5040,
+    "snr": 19.7,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 33)",
+    "mhz": 586.99,
+    "bw_khz": 5997,
+    "snr": 23.9,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 36)",
+    "mhz": 605.01,
+    "bw_khz": 5990,
+    "snr": 15.7,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Cell tower (600 MHz band)",
+    "mhz": 619.98,
+    "bw_khz": 4034,
+    "snr": 12.9,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Cell tower (600 MHz band)",
+    "mhz": 636.03,
+    "bw_khz": 8835,
+    "snr": 13.6,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Phones talking to towers (600 MHz)",
+    "mhz": 675.36,
+    "bw_khz": 1300,
+    "snr": 9.5,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Cell tower (700 MHz, download-only)",
+    "mhz": 722.42,
+    "bw_khz": 14500,
+    "snr": 19.8,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Cell tower (700 MHz band)",
+    "mhz": 739.57,
+    "bw_khz": 7608,
+    "snr": 12.8,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Cell tower (700 MHz band)",
+    "mhz": 750.17,
+    "bw_khz": 8876,
+    "snr": 12.8,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Cell tower (700 MHz band)",
+    "mhz": 760.44,
+    "bw_khz": 1290,
+    "snr": 10.4,
+    "conf": "Low",
+    "behavior": "slow",
+    "suspect": [
+     "too narrow"
+    ]
+   },
+   {
+    "label": "Cell tower (850 MHz band)",
+    "mhz": 879.8,
+    "bw_khz": 1700,
+    "snr": 10.2,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Cell tower (850 MHz band)",
+    "mhz": 885.91,
+    "bw_khz": 2230,
+    "snr": 9.8,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Cell tower (850 MHz band)",
+    "mhz": 891.52,
+    "bw_khz": 1714,
+    "snr": 10.7,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Aircraft navigation pulses (DME)",
+    "mhz": 1040.21,
+    "bw_khz": 1597,
+    "snr": 9.1,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Possible receiver spur (GPS L2 band)",
+    "mhz": 1228.0,
+    "bw_khz": 3998,
+    "snr": 23.4,
+    "conf": "Low",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Unidentified signal at ~1415.5 MHz",
+    "mhz": 1415.5,
+    "bw_khz": 1000,
+    "snr": 12.0,
+    "conf": "Low",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Unidentified signal at ~1420.5 MHz",
+    "mhz": 1420.5,
+    "bw_khz": 1000,
+    "snr": 11.2,
+    "conf": "Low",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Flight-test telemetry / L-band links",
+    "mhz": 1433.03,
+    "bw_khz": 2000,
+    "snr": 11.7,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Flight-test telemetry / L-band links",
+    "mhz": 1438.0,
+    "bw_khz": 2000,
+    "snr": 12.0,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Flight-test telemetry / L-band links",
+    "mhz": 1451.5,
+    "bw_khz": 1000,
+    "snr": 12.2,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Flight-test telemetry / L-band links",
+    "mhz": 1486.86,
+    "bw_khz": 6000,
+    "snr": 12.1,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Flight-test telemetry / L-band links",
+    "mhz": 1501.97,
+    "bw_khz": 2000,
+    "snr": 12.6,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Flight-test telemetry / L-band links",
+    "mhz": 1506.5,
+    "bw_khz": 1000,
+    "snr": 11.1,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Possible receiver spur (GPS L1 band)",
+    "mhz": 1604.5,
+    "bw_khz": 1000,
+    "snr": 9.7,
+    "conf": "Low",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Phones talking to towers (AWS)",
+    "mhz": 1717.97,
+    "bw_khz": 1918,
+    "snr": 9.4,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Phones talking to towers (AWS)",
+    "mhz": 1731.5,
+    "bw_khz": 1000,
+    "snr": 8.8,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Phones talking to towers (AWS)",
+    "mhz": 1764.5,
+    "bw_khz": 1000,
+    "snr": 9.4,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Cell tower (PCS 1900 MHz)",
+    "mhz": 1975.5,
+    "bw_khz": 1000,
+    "snr": 10.8,
+    "conf": "Low",
+    "behavior": "slow",
+    "suspect": [
+     "too narrow"
+    ]
+   },
+   {
+    "label": "Cell tower (PCS 1900 MHz)",
+    "mhz": 1980.5,
+    "bw_khz": 1000,
+    "snr": 10.3,
+    "conf": "Low",
+    "behavior": "slow",
+    "suspect": [
+     "too narrow"
+    ]
+   },
+   {
+    "label": "Cell tower (PCS 1900 MHz)",
+    "mhz": 1992.98,
+    "bw_khz": 2000,
+    "snr": 10.9,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Cell / satellite uplink (AWS-4)",
+    "mhz": 1998.02,
+    "bw_khz": 2000,
+    "snr": 11.1,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Cell / satellite uplink (AWS-4)",
+    "mhz": 2011.5,
+    "bw_khz": 1000,
+    "snr": 10.8,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "TV station microwave link",
+    "mhz": 2047.14,
+    "bw_khz": 6000,
+    "snr": 11.4,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "TV station microwave link",
+    "mhz": 2061.99,
+    "bw_khz": 2000,
+    "snr": 11.0,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "TV station microwave link",
+    "mhz": 2066.5,
+    "bw_khz": 1000,
+    "snr": 10.0,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Government satellite & flight telemetry",
+    "mhz": 2279.99,
+    "bw_khz": 2000,
+    "snr": 12.9,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "SiriusXM satellite radio",
+    "mhz": 2319.97,
+    "bw_khz": 2000,
+    "snr": 9.9,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Flight-test telemetry (S-band)",
+    "mhz": 2359.98,
+    "bw_khz": 2000,
+    "snr": 10.5,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Wi-Fi networks + Bluetooth & wireless gadgets",
+    "mhz": 2439.85,
+    "bw_khz": 22000,
+    "snr": 19.4,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Airport & weather radar",
+    "mhz": 3028.99,
+    "bw_khz": 2000,
+    "snr": 11.3,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Airport & weather radar",
+    "mhz": 3088.5,
+    "bw_khz": 1000,
+    "snr": 9.0,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Military / shipborne radar",
+    "mhz": 3148.99,
+    "bw_khz": 2000,
+    "snr": 12.4,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "CBRS private wireless",
+    "mhz": 3620.5,
+    "bw_khz": 1000,
+    "snr": 10.7,
+    "conf": "Low",
+    "behavior": "slow",
+    "suspect": [
+     "too narrow"
+    ]
+   },
+   {
+    "label": "CBRS private wireless",
+    "mhz": 3634.97,
+    "bw_khz": 5981,
+    "snr": 11.5,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "CBRS private wireless",
+    "mhz": 3667.13,
+    "bw_khz": 6000,
+    "snr": 11.9,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "CBRS private wireless",
+    "mhz": 3681.5,
+    "bw_khz": 1000,
+    "snr": 11.0,
+    "conf": "Low",
+    "behavior": "slow",
+    "suspect": [
+     "too narrow"
+    ]
+   },
+   {
+    "label": "5G cell tower (C-band)",
+    "mhz": 3834.5,
+    "bw_khz": 5300,
+    "snr": 9.3,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "5G cell tower (C-band)",
+    "mhz": 3866.34,
+    "bw_khz": 5000,
+    "snr": 9.1,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Satellite TV downlink (C-band)",
+    "mhz": 4020.5,
+    "bw_khz": 1000,
+    "snr": 10.8,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Satellite TV downlink (C-band)",
+    "mhz": 4034.89,
+    "bw_khz": 5991,
+    "snr": 12.2,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Satellite TV downlink (C-band)",
+    "mhz": 4063.71,
+    "bw_khz": 8986,
+    "snr": 19.3,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Satellite TV downlink (C-band)",
+    "mhz": 4081.5,
+    "bw_khz": 1000,
+    "snr": 11.8,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Military & government links (4.4\u20135 GHz)",
+    "mhz": 4592.34,
+    "bw_khz": 1350,
+    "snr": 9.7,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Military & government links (4.4\u20135 GHz)",
+    "mhz": 4708.0,
+    "bw_khz": 2000,
+    "snr": 9.5,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Military & government links (4.4\u20135 GHz)",
+    "mhz": 4719.02,
+    "bw_khz": 2000,
+    "snr": 11.4,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Aviation & drone control links (5 GHz)",
+    "mhz": 5025.5,
+    "bw_khz": 1000,
+    "snr": 12.1,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Aviation & drone control links (5 GHz)",
+    "mhz": 5081.98,
+    "bw_khz": 2000,
+    "snr": 17.1,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Aviation & drone control links (5 GHz)",
+    "mhz": 5090.0,
+    "bw_khz": 2000,
+    "snr": 15.9,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Aviation & drone control links (5 GHz)",
+    "mhz": 5116.36,
+    "bw_khz": 6708,
+    "snr": 10.2,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Aviation & drone control links (5 GHz)",
+    "mhz": 5143.5,
+    "bw_khz": 13000,
+    "snr": 13.8,
+    "conf": "Medium",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Wi-Fi (5 GHz)",
+    "mhz": 5159.34,
+    "bw_khz": 20897,
+    "snr": 24.8,
+    "conf": "High",
+    "behavior": "slow",
+    "suspect": []
+   },
+   {
+    "label": "Wi-Fi (5 GHz)",
+    "mhz": 5169.94,
+    "bw_khz": 2999,
+    "snr": 24.2,
+    "conf": "Low",
+    "behavior": "slow",
+    "suspect": [
+     "too narrow"
+    ]
+   },
+   {
+    "label": "Wi-Fi (5 GHz)",
+    "mhz": 5238.02,
+    "bw_khz": 2000,
+    "snr": 11.8,
+    "conf": "Low",
+    "behavior": "slow",
+    "suspect": [
+     "too narrow"
+    ]
+   }
+  ]
+ },
+ "sweep_20261211_103142_88-108MHz.csv.gz": {
+  "items": [
+   {
+    "label": "Possible weak station near 88.3 FM",
+    "mhz": 88.31,
+    "bw_khz": 25,
+    "snr": 6.1,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 88.5 FM",
+    "mhz": 88.57,
+    "bw_khz": 99,
+    "snr": 19.1,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 88.7 FM",
+    "mhz": 88.71,
+    "bw_khz": 25,
+    "snr": 6.1,
+    "conf": "Low",
+    "behavior": "intermittent",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 88.9 FM",
+    "mhz": 88.88,
+    "bw_khz": 25,
+    "snr": 6.2,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 89.1 FM",
+    "mhz": 89.1,
+    "bw_khz": 67,
+    "snr": 9.5,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 89.5 FM",
+    "mhz": 89.51,
+    "bw_khz": 373,
+    "snr": 29.7,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 89.9 FM",
+    "mhz": 89.9,
+    "bw_khz": 25,
+    "snr": 6.4,
+    "conf": "Low",
+    "behavior": "intermittent",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 90.1 FM",
+    "mhz": 90.0,
+    "bw_khz": 25,
+    "snr": 6.2,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 90.3 FM",
+    "mhz": 90.3,
+    "bw_khz": 298,
+    "snr": 26.9,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 90.9 FM",
+    "mhz": 90.91,
+    "bw_khz": 51,
+    "snr": 12.4,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 91.1 FM",
+    "mhz": 91.12,
+    "bw_khz": 25,
+    "snr": 6.1,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 91.5 FM",
+    "mhz": 91.5,
+    "bw_khz": 405,
+    "snr": 31.9,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 92.3 FM",
+    "mhz": 92.31,
+    "bw_khz": 398,
+    "snr": 32.2,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 92.7 FM",
+    "mhz": 92.69,
+    "bw_khz": 75,
+    "snr": 7.2,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 93.3 FM",
+    "mhz": 93.3,
+    "bw_khz": 398,
+    "snr": 39.4,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 93.9 FM",
+    "mhz": 93.84,
+    "bw_khz": 461,
+    "snr": 13.1,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 94.1 FM",
+    "mhz": 94.1,
+    "bw_khz": 69,
+    "snr": 9.2,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 94.5 FM",
+    "mhz": 94.51,
+    "bw_khz": 423,
+    "snr": 33.8,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 94.9 FM",
+    "mhz": 94.97,
+    "bw_khz": 250,
+    "snr": 14.0,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 95.5 FM",
+    "mhz": 95.51,
+    "bw_khz": 422,
+    "snr": 43.2,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 96.1 FM",
+    "mhz": 96.09,
+    "bw_khz": 267,
+    "snr": 12.4,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 96.9 FM",
+    "mhz": 96.89,
+    "bw_khz": 423,
+    "snr": 41.7,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 97.3 FM",
+    "mhz": 97.22,
+    "bw_khz": 33,
+    "snr": 9.0,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 97.3 FM",
+    "mhz": 97.36,
+    "bw_khz": 29,
+    "snr": 6.8,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 97.5 FM",
+    "mhz": 97.5,
+    "bw_khz": 50,
+    "snr": 6.7,
+    "conf": "Low",
+    "behavior": "intermittent",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 97.9 FM",
+    "mhz": 97.89,
+    "bw_khz": 247,
+    "snr": 30.5,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 98.1 FM",
+    "mhz": 98.19,
+    "bw_khz": 25,
+    "snr": 7.2,
+    "conf": "Low",
+    "behavior": "intermittent",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 98.3 FM",
+    "mhz": 98.33,
+    "bw_khz": 50,
+    "snr": 8.3,
+    "conf": "Low",
+    "behavior": "intermittent",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 98.7 FM",
+    "mhz": 98.71,
+    "bw_khz": 398,
+    "snr": 35.7,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 99.9 FM",
+    "mhz": 99.91,
+    "bw_khz": 373,
+    "snr": 40.1,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 100.3 FM",
+    "mhz": 100.29,
+    "bw_khz": 149,
+    "snr": 10.3,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 100.7 FM",
+    "mhz": 100.7,
+    "bw_khz": 423,
+    "snr": 37.5,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 101.1 FM",
+    "mhz": 101.11,
+    "bw_khz": 50,
+    "snr": 8.5,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 101.5 FM",
+    "mhz": 101.5,
+    "bw_khz": 423,
+    "snr": 37.3,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 101.9 FM",
+    "mhz": 101.89,
+    "bw_khz": 124,
+    "snr": 14.3,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 102.5 FM",
+    "mhz": 102.5,
+    "bw_khz": 398,
+    "snr": 38.5,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 103.1 FM",
+    "mhz": 103.09,
+    "bw_khz": 25,
+    "snr": 8.3,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 103.3 FM",
+    "mhz": 103.33,
+    "bw_khz": 50,
+    "snr": 8.5,
+    "conf": "Low",
+    "behavior": "intermittent",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 103.5 FM",
+    "mhz": 103.51,
+    "bw_khz": 200,
+    "snr": 13.4,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 103.9 FM",
+    "mhz": 103.91,
+    "bw_khz": 124,
+    "snr": 11.5,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 104.1 FM",
+    "mhz": 104.17,
+    "bw_khz": 50,
+    "snr": 8.1,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 104.7 FM",
+    "mhz": 104.7,
+    "bw_khz": 423,
+    "snr": 37.1,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 105.3 FM",
+    "mhz": 105.27,
+    "bw_khz": 91,
+    "snr": 9.8,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 105.5 FM",
+    "mhz": 105.54,
+    "bw_khz": 117,
+    "snr": 11.9,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 105.9 FM",
+    "mhz": 105.9,
+    "bw_khz": 199,
+    "snr": 16.1,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 106.1 FM",
+    "mhz": 106.11,
+    "bw_khz": 50,
+    "snr": 8.7,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 106.5 FM",
+    "mhz": 106.45,
+    "bw_khz": 387,
+    "snr": 18.7,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 106.7 FM",
+    "mhz": 106.66,
+    "bw_khz": 66,
+    "snr": 9.5,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 107.1 FM",
+    "mhz": 107.08,
+    "bw_khz": 457,
+    "snr": 10.7,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 107.3 FM",
+    "mhz": 107.22,
+    "bw_khz": 771,
+    "snr": 10.8,
+    "conf": "Medium",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 107.5 FM",
+    "mhz": 107.42,
+    "bw_khz": 1058,
+    "snr": 12.1,
+    "conf": "Medium",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 107.7 FM",
+    "mhz": 107.72,
+    "bw_khz": 523,
+    "snr": 10.9,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   }
+  ]
+ },
+ "sweep_20261211_104549_200-280MHz.csv.gz": {
+  "items": [
+   {
+    "label": "Narrow signal in the TV band (RF channel 13)",
+    "mhz": 210.34,
+    "bw_khz": 98,
+    "snr": 6.1,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Narrow signal in the TV band (RF channel 13)",
+    "mhz": 214.46,
+    "bw_khz": 98,
+    "snr": 6.0,
+    "conf": "Low",
+    "behavior": "bursty",
+    "suspect": []
+   },
+   {
+    "label": "Ham radio (1.25 m) / fixed links",
+    "mhz": 220.05,
+    "bw_khz": 98,
+    "snr": 6.6,
+    "conf": "Medium",
+    "behavior": "intermittent",
+    "suspect": []
+   },
+   {
+    "label": "Ham radio (1.25 m) / fixed links",
+    "mhz": 220.54,
+    "bw_khz": 98,
+    "snr": 6.0,
+    "conf": "Medium",
+    "behavior": "bursty",
+    "suspect": []
+   },
+   {
+    "label": "Electrical noise from nearby electronics",
+    "mhz": 254.11,
+    "bw_khz": 51784,
+    "snr": 20.3,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   }
+  ]
+ },
+ "sweep_20261211_104605_80-120MHz.csv.gz": {
+  "items": [
+   {
+    "label": "Electrical noise from nearby electronics",
+    "mhz": 87.52,
+    "bw_khz": 15049,
+    "snr": 8.9,
+    "conf": "Medium",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 89.5 FM",
+    "mhz": 89.5,
+    "bw_khz": 294,
+    "snr": 16.3,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 91.5 FM",
+    "mhz": 91.5,
+    "bw_khz": 298,
+    "snr": 18.9,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 92.3 FM",
+    "mhz": 92.3,
+    "bw_khz": 294,
+    "snr": 20.4,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 93.3 FM",
+    "mhz": 93.31,
+    "bw_khz": 490,
+    "snr": 28.1,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 94.5 FM",
+    "mhz": 94.5,
+    "bw_khz": 490,
+    "snr": 23.1,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 95.5 FM",
+    "mhz": 95.5,
+    "bw_khz": 587,
+    "snr": 31.7,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 96.9 FM",
+    "mhz": 96.89,
+    "bw_khz": 490,
+    "snr": 31.1,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 97.9 FM",
+    "mhz": 97.91,
+    "bw_khz": 294,
+    "snr": 18.8,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 98.7 FM",
+    "mhz": 98.7,
+    "bw_khz": 490,
+    "snr": 23.4,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 99.9 FM",
+    "mhz": 99.91,
+    "bw_khz": 613,
+    "snr": 26.7,
+    "conf": "Medium",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 100.7 FM",
+    "mhz": 100.7,
+    "bw_khz": 490,
+    "snr": 24.9,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 101.5 FM",
+    "mhz": 101.5,
+    "bw_khz": 490,
+    "snr": 24.4,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 102.5 FM",
+    "mhz": 102.5,
+    "bw_khz": 490,
+    "snr": 26.3,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 103.5 FM",
+    "mhz": 103.48,
+    "bw_khz": 98,
+    "snr": 6.5,
+    "conf": "Medium",
+    "behavior": "bursty",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 104.7 FM",
+    "mhz": 104.7,
+    "bw_khz": 588,
+    "snr": 25.1,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 105.9 FM",
+    "mhz": 105.93,
+    "bw_khz": 98,
+    "snr": 6.4,
+    "conf": "Medium",
+    "behavior": "intermittent",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 106.5 FM",
+    "mhz": 106.52,
+    "bw_khz": 98,
+    "snr": 6.4,
+    "conf": "Medium",
+    "behavior": "intermittent",
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 107.9 FM",
+    "mhz": 107.89,
+    "bw_khz": 106,
+    "snr": 6.1,
+    "conf": "Medium",
+    "behavior": "bursty",
+    "suspect": []
+   },
+   {
+    "label": "Broad activity in the Nav beacons band",
+    "mhz": 109.66,
+    "bw_khz": 669,
+    "snr": 6.4,
+    "conf": "Medium",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Aircraft navigation beacon",
+    "mhz": 111.32,
+    "bw_khz": 98,
+    "snr": 16.7,
+    "conf": "Medium",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Aircraft navigation beacon",
+    "mhz": 113.28,
+    "bw_khz": 98,
+    "snr": 6.0,
+    "conf": "Medium",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Aircraft navigation beacon",
+    "mhz": 114.56,
+    "bw_khz": 98,
+    "snr": 6.1,
+    "conf": "Medium",
+    "behavior": null,
+    "suspect": []
+   }
+  ]
+ },
+ "sweep_20261211_111032_95-105MHz.csv.gz": {
+  "items": [
+   {
+    "label": "Possible weak station near 95.1 FM",
+    "mhz": 95.09,
+    "bw_khz": 12,
+    "snr": 6.6,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 95.5 FM",
+    "mhz": 95.51,
+    "bw_khz": 389,
+    "snr": 41.6,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 96.1 FM",
+    "mhz": 96.01,
+    "bw_khz": 11,
+    "snr": 6.2,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 96.1 FM",
+    "mhz": 96.1,
+    "bw_khz": 29,
+    "snr": 7.8,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 96.3 FM",
+    "mhz": 96.22,
+    "bw_khz": 11,
+    "snr": 6.3,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 96.5 FM",
+    "mhz": 96.55,
+    "bw_khz": 17,
+    "snr": 6.2,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 96.9 FM",
+    "mhz": 96.91,
+    "bw_khz": 409,
+    "snr": 38.4,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 97.3 FM",
+    "mhz": 97.22,
+    "bw_khz": 10,
+    "snr": 6.1,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 97.3 FM",
+    "mhz": 97.36,
+    "bw_khz": 10,
+    "snr": 6.1,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 97.5 FM",
+    "mhz": 97.5,
+    "bw_khz": 10,
+    "snr": 6.3,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 97.7 FM",
+    "mhz": 97.63,
+    "bw_khz": 10,
+    "snr": 6.1,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 97.7 FM",
+    "mhz": 97.73,
+    "bw_khz": 10,
+    "snr": 6.2,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 97.7 FM",
+    "mhz": 97.77,
+    "bw_khz": 20,
+    "snr": 6.9,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 97.9 FM",
+    "mhz": 97.91,
+    "bw_khz": 184,
+    "snr": 26.9,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 98.1 FM",
+    "mhz": 98.05,
+    "bw_khz": 10,
+    "snr": 7.2,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 98.1 FM",
+    "mhz": 98.08,
+    "bw_khz": 24,
+    "snr": 6.9,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 98.1 FM",
+    "mhz": 98.19,
+    "bw_khz": 11,
+    "snr": 6.1,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 98.3 FM",
+    "mhz": 98.33,
+    "bw_khz": 11,
+    "snr": 6.2,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 98.5 FM",
+    "mhz": 98.54,
+    "bw_khz": 99,
+    "snr": 16.2,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 98.7 FM",
+    "mhz": 98.7,
+    "bw_khz": 270,
+    "snr": 33.5,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 98.9 FM",
+    "mhz": 98.86,
+    "bw_khz": 96,
+    "snr": 15.4,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 99.9 FM",
+    "mhz": 99.9,
+    "bw_khz": 399,
+    "snr": 36.7,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 100.3 FM",
+    "mhz": 100.31,
+    "bw_khz": 40,
+    "snr": 7.6,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 100.7 FM",
+    "mhz": 100.7,
+    "bw_khz": 402,
+    "snr": 33.7,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 101.5 FM",
+    "mhz": 101.51,
+    "bw_khz": 399,
+    "snr": 33.9,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 101.9 FM",
+    "mhz": 101.9,
+    "bw_khz": 45,
+    "snr": 11.1,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 102.5 FM",
+    "mhz": 102.5,
+    "bw_khz": 379,
+    "snr": 38.5,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 103.3 FM",
+    "mhz": 103.34,
+    "bw_khz": 10,
+    "snr": 6.0,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 103.5 FM",
+    "mhz": 103.5,
+    "bw_khz": 128,
+    "snr": 15.2,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 103.7 FM",
+    "mhz": 103.64,
+    "bw_khz": 10,
+    "snr": 6.3,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 103.9 FM",
+    "mhz": 103.9,
+    "bw_khz": 73,
+    "snr": 10.9,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 104.1 FM",
+    "mhz": 104.18,
+    "bw_khz": 10,
+    "snr": 6.3,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 104.5 FM",
+    "mhz": 104.44,
+    "bw_khz": 10,
+    "snr": 6.2,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 104.7 FM",
+    "mhz": 104.69,
+    "bw_khz": 399,
+    "snr": 37.9,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 105.1 FM",
+    "mhz": 105.0,
+    "bw_khz": 10,
+    "snr": 7.2,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 105.3 FM",
+    "mhz": 105.27,
+    "bw_khz": 27,
+    "snr": 8.6,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 105.5 FM",
+    "mhz": 105.46,
+    "bw_khz": 10,
+    "snr": 6.2,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 105.5 FM",
+    "mhz": 105.49,
+    "bw_khz": 10,
+    "snr": 6.3,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 105.5 FM",
+    "mhz": 105.55,
+    "bw_khz": 41,
+    "snr": 8.2,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 105.9 FM",
+    "mhz": 105.89,
+    "bw_khz": 170,
+    "snr": 17.1,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 106.1 FM",
+    "mhz": 106.11,
+    "bw_khz": 38,
+    "snr": 7.6,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 106.3 FM",
+    "mhz": 106.36,
+    "bw_khz": 28,
+    "snr": 9.5,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 106.5 FM",
+    "mhz": 106.41,
+    "bw_khz": 10,
+    "snr": 6.2,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "FM radio station 106.5 FM",
+    "mhz": 106.49,
+    "bw_khz": 103,
+    "snr": 19.1,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 106.7 FM",
+    "mhz": 106.67,
+    "bw_khz": 20,
+    "snr": 7.3,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 106.9 FM",
+    "mhz": 106.91,
+    "bw_khz": 27,
+    "snr": 9.2,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 106.9 FM",
+    "mhz": 106.97,
+    "bw_khz": 11,
+    "snr": 6.1,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 107.1 FM",
+    "mhz": 107.06,
+    "bw_khz": 20,
+    "snr": 8.4,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 107.1 FM",
+    "mhz": 107.13,
+    "bw_khz": 40,
+    "snr": 6.8,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 107.3 FM",
+    "mhz": 107.22,
+    "bw_khz": 29,
+    "snr": 7.4,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 107.3 FM",
+    "mhz": 107.25,
+    "bw_khz": 10,
+    "snr": 6.1,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 107.5 FM",
+    "mhz": 107.46,
+    "bw_khz": 31,
+    "snr": 8.7,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 107.5 FM",
+    "mhz": 107.53,
+    "bw_khz": 40,
+    "snr": 6.3,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 107.7 FM",
+    "mhz": 107.78,
+    "bw_khz": 11,
+    "snr": 7.5,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 107.9 FM",
+    "mhz": 107.82,
+    "bw_khz": 21,
+    "snr": 7.6,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Possible weak station near 107.9 FM",
+    "mhz": 107.92,
+    "bw_khz": 62,
+    "snr": 9.6,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Aircraft navigation beacon",
+    "mhz": 108.0,
+    "bw_khz": 37,
+    "snr": 10.3,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Aircraft navigation beacon",
+    "mhz": 108.11,
+    "bw_khz": 10,
+    "snr": 6.2,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Aircraft navigation beacon",
+    "mhz": 108.34,
+    "bw_khz": 17,
+    "snr": 8.3,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Aircraft navigation beacon",
+    "mhz": 108.54,
+    "bw_khz": 20,
+    "snr": 8.1,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Aircraft navigation beacon",
+    "mhz": 108.89,
+    "bw_khz": 19,
+    "snr": 6.8,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Aircraft navigation beacon",
+    "mhz": 109.09,
+    "bw_khz": 30,
+    "snr": 7.1,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Aircraft navigation beacon",
+    "mhz": 109.44,
+    "bw_khz": 20,
+    "snr": 6.9,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Aircraft navigation beacon",
+    "mhz": 109.5,
+    "bw_khz": 29,
+    "snr": 8.3,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Aircraft navigation beacon",
+    "mhz": 109.56,
+    "bw_khz": 24,
+    "snr": 9.1,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Aircraft navigation beacon",
+    "mhz": 109.63,
+    "bw_khz": 20,
+    "snr": 6.9,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Aircraft navigation beacon",
+    "mhz": 109.91,
+    "bw_khz": 10,
+    "snr": 16.3,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Aircraft navigation beacon",
+    "mhz": 110.0,
+    "bw_khz": 10,
+    "snr": 6.3,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Aircraft navigation beacon",
+    "mhz": 110.18,
+    "bw_khz": 20,
+    "snr": 7.1,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Aircraft navigation beacon",
+    "mhz": 110.59,
+    "bw_khz": 17,
+    "snr": 9.1,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Aircraft navigation beacon",
+    "mhz": 111.51,
+    "bw_khz": 16,
+    "snr": 6.8,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Aircraft navigation beacon",
+    "mhz": 111.89,
+    "bw_khz": 24,
+    "snr": 10.1,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Aircraft navigation beacon",
+    "mhz": 112.77,
+    "bw_khz": 20,
+    "snr": 6.7,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Aircraft navigation beacon",
+    "mhz": 112.9,
+    "bw_khz": 20,
+    "snr": 6.4,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Aircraft navigation beacon",
+    "mhz": 113.31,
+    "bw_khz": 110,
+    "snr": 11.0,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Aircraft navigation beacon",
+    "mhz": 113.45,
+    "bw_khz": 10,
+    "snr": 6.4,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Aircraft navigation beacon",
+    "mhz": 113.88,
+    "bw_khz": 21,
+    "snr": 7.1,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Aircraft navigation beacon",
+    "mhz": 114.0,
+    "bw_khz": 10,
+    "snr": 6.7,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Aircraft navigation beacon",
+    "mhz": 114.46,
+    "bw_khz": 78,
+    "snr": 10.0,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Broad activity in the Nav beacons band",
+    "mhz": 114.49,
+    "bw_khz": 124,
+    "snr": 11.3,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Aircraft navigation beacon",
+    "mhz": 114.56,
+    "bw_khz": 22,
+    "snr": 9.3,
+    "conf": "High",
+    "behavior": null,
+    "suspect": []
+   }
+  ]
+ },
+ "sweep_20261211_111151_470-608MHz.csv.gz": {
+  "items": [
+   {
+    "label": "Over-the-air TV station (RF channel 14)",
+    "mhz": 471.8,
+    "bw_khz": 4412,
+    "snr": 16.0,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 15)",
+    "mhz": 479.0,
+    "bw_khz": 5989,
+    "snr": 32.6,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 16)",
+    "mhz": 485.0,
+    "bw_khz": 5603,
+    "snr": 15.7,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 17)",
+    "mhz": 491.0,
+    "bw_khz": 6000,
+    "snr": 29.9,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 18)",
+    "mhz": 497.0,
+    "bw_khz": 5903,
+    "snr": 29.0,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 19)",
+    "mhz": 503.0,
+    "bw_khz": 5618,
+    "snr": 17.1,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 20)",
+    "mhz": 509.01,
+    "bw_khz": 5902,
+    "snr": 32.7,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 22)",
+    "mhz": 520.23,
+    "bw_khz": 5490,
+    "snr": 21.2,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 23)",
+    "mhz": 527.0,
+    "bw_khz": 6000,
+    "snr": 18.0,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 24)",
+    "mhz": 533.0,
+    "bw_khz": 6000,
+    "snr": 29.8,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Narrow signal in the TV band (RF channel 25)",
+    "mhz": 540.0,
+    "bw_khz": 196,
+    "snr": 14.3,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 26)",
+    "mhz": 545.0,
+    "bw_khz": 6000,
+    "snr": 31.9,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 27)",
+    "mhz": 551.0,
+    "bw_khz": 6000,
+    "snr": 30.8,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 28)",
+    "mhz": 557.0,
+    "bw_khz": 5942,
+    "snr": 15.5,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 29)",
+    "mhz": 562.77,
+    "bw_khz": 7070,
+    "snr": 27.9,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Narrow signal in the TV band (RF channel 30)",
+    "mhz": 569.3,
+    "bw_khz": 1588,
+    "snr": 9.4,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 31)",
+    "mhz": 574.62,
+    "bw_khz": 7255,
+    "snr": 24.6,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Narrow signal in the TV band (RF channel 32)",
+    "mhz": 580.0,
+    "bw_khz": 363,
+    "snr": 14.6,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 33)",
+    "mhz": 585.71,
+    "bw_khz": 6863,
+    "snr": 26.1,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Narrow signal in the TV band (RF channel 34)",
+    "mhz": 595.41,
+    "bw_khz": 386,
+    "snr": 6.9,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Narrow signal in the TV band (RF channel 35)",
+    "mhz": 600.01,
+    "bw_khz": 196,
+    "snr": 14.2,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 36)",
+    "mhz": 604.46,
+    "bw_khz": 3439,
+    "snr": 12.0,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Narrow signal in the TV band (RF channel 36)",
+    "mhz": 607.13,
+    "bw_khz": 1176,
+    "snr": 14.2,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   }
+  ]
+ },
+ "sweep_20261211_111239_225-285MHz.csv.gz": {
+  "items": [
+   {
+    "label": "Electrical noise from nearby electronics",
+    "mhz": 255.79,
+    "bw_khz": 55067,
+    "snr": 25.4,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   }
+  ]
+ },
+ "sweep_20261211_111621_470-608MHz.csv.gz": {
+  "items": [
+   {
+    "label": "Over-the-air TV station (RF channel 14)",
+    "mhz": 471.74,
+    "bw_khz": 4412,
+    "snr": 16.2,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 15)",
+    "mhz": 479.0,
+    "bw_khz": 5903,
+    "snr": 31.5,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 16)",
+    "mhz": 485.0,
+    "bw_khz": 5320,
+    "snr": 15.3,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 17)",
+    "mhz": 491.0,
+    "bw_khz": 6000,
+    "snr": 30.0,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 18)",
+    "mhz": 497.0,
+    "bw_khz": 5806,
+    "snr": 29.3,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 19)",
+    "mhz": 503.0,
+    "bw_khz": 5468,
+    "snr": 17.5,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 20)",
+    "mhz": 509.0,
+    "bw_khz": 5904,
+    "snr": 31.8,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Narrow signal in the TV band (RF channel 21)",
+    "mhz": 515.28,
+    "bw_khz": 588,
+    "snr": 6.6,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 22)",
+    "mhz": 520.23,
+    "bw_khz": 5490,
+    "snr": 21.4,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 23)",
+    "mhz": 527.0,
+    "bw_khz": 6000,
+    "snr": 17.8,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 24)",
+    "mhz": 533.0,
+    "bw_khz": 6000,
+    "snr": 27.7,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Narrow signal in the TV band (RF channel 25)",
+    "mhz": 540.0,
+    "bw_khz": 196,
+    "snr": 13.8,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 26)",
+    "mhz": 545.0,
+    "bw_khz": 6000,
+    "snr": 31.4,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 27)",
+    "mhz": 551.0,
+    "bw_khz": 6000,
+    "snr": 31.5,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 28)",
+    "mhz": 557.0,
+    "bw_khz": 5999,
+    "snr": 16.2,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 29)",
+    "mhz": 562.95,
+    "bw_khz": 7545,
+    "snr": 27.2,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Narrow signal in the TV band (RF channel 30)",
+    "mhz": 569.15,
+    "bw_khz": 1863,
+    "snr": 9.7,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 31)",
+    "mhz": 574.77,
+    "bw_khz": 7379,
+    "snr": 23.1,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Narrow signal in the TV band (RF channel 32)",
+    "mhz": 580.0,
+    "bw_khz": 221,
+    "snr": 13.9,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 33)",
+    "mhz": 585.76,
+    "bw_khz": 7211,
+    "snr": 25.0,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Narrow signal in the TV band (RF channel 34)",
+    "mhz": 595.35,
+    "bw_khz": 686,
+    "snr": 8.0,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Narrow signal in the TV band (RF channel 35)",
+    "mhz": 600.01,
+    "bw_khz": 196,
+    "snr": 14.3,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 36)",
+    "mhz": 604.35,
+    "bw_khz": 3529,
+    "snr": 11.2,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Narrow signal in the TV band (RF channel 36)",
+    "mhz": 607.14,
+    "bw_khz": 1176,
+    "snr": 13.7,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   }
+  ]
+ },
+ "sweep_20261211_111916_470-608MHz.csv.gz": {
+  "items": [
+   {
+    "label": "Over-the-air TV station (RF channel 14)",
+    "mhz": 473.0,
+    "bw_khz": 5833,
+    "snr": 15.8,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 15)",
+    "mhz": 479.0,
+    "bw_khz": 5903,
+    "snr": 30.9,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 16)",
+    "mhz": 485.0,
+    "bw_khz": 5335,
+    "snr": 14.9,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 17)",
+    "mhz": 491.0,
+    "bw_khz": 6000,
+    "snr": 31.1,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 18)",
+    "mhz": 497.0,
+    "bw_khz": 5806,
+    "snr": 29.6,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 19)",
+    "mhz": 503.0,
+    "bw_khz": 5817,
+    "snr": 18.8,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 20)",
+    "mhz": 509.0,
+    "bw_khz": 5903,
+    "snr": 32.9,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Narrow signal in the TV band (RF channel 21)",
+    "mhz": 513.52,
+    "bw_khz": 588,
+    "snr": 6.6,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Narrow signal in the TV band (RF channel 21)",
+    "mhz": 515.87,
+    "bw_khz": 773,
+    "snr": 7.3,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 22)",
+    "mhz": 520.28,
+    "bw_khz": 5490,
+    "snr": 21.5,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 23)",
+    "mhz": 527.0,
+    "bw_khz": 5797,
+    "snr": 16.9,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 24)",
+    "mhz": 533.0,
+    "bw_khz": 6000,
+    "snr": 27.2,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Narrow signal in the TV band (RF channel 25)",
+    "mhz": 540.0,
+    "bw_khz": 196,
+    "snr": 14.0,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 26)",
+    "mhz": 545.0,
+    "bw_khz": 6000,
+    "snr": 32.4,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 27)",
+    "mhz": 551.0,
+    "bw_khz": 6000,
+    "snr": 31.7,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 28)",
+    "mhz": 557.0,
+    "bw_khz": 5769,
+    "snr": 16.8,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 29)",
+    "mhz": 562.45,
+    "bw_khz": 7647,
+    "snr": 27.1,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Narrow signal in the TV band (RF channel 30)",
+    "mhz": 569.2,
+    "bw_khz": 1863,
+    "snr": 11.2,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Narrow signal in the TV band (RF channel 31)",
+    "mhz": 573.31,
+    "bw_khz": 1961,
+    "snr": 25.5,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 31)",
+    "mhz": 574.47,
+    "bw_khz": 5784,
+    "snr": 23.9,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Narrow signal in the TV band (RF channel 32)",
+    "mhz": 579.24,
+    "bw_khz": 2449,
+    "snr": 15.6,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 33)",
+    "mhz": 585.75,
+    "bw_khz": 6863,
+    "snr": 26.2,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Narrow signal in the TV band (RF channel 34)",
+    "mhz": 590.34,
+    "bw_khz": 98,
+    "snr": 6.2,
+    "conf": "Low",
+    "behavior": "bursty",
+    "suspect": []
+   },
+   {
+    "label": "Narrow signal in the TV band (RF channel 34)",
+    "mhz": 595.35,
+    "bw_khz": 686,
+    "snr": 7.5,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Narrow signal in the TV band (RF channel 35)",
+    "mhz": 600.0,
+    "bw_khz": 196,
+    "snr": 14.2,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 36)",
+    "mhz": 605.37,
+    "bw_khz": 5098,
+    "snr": 15.5,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   }
+  ]
+ },
+ "sweep_20261211_112010_460-482MHz.csv.gz": {
+  "items": [
+   {
+    "label": "Two-way radio (UHF)",
+    "mhz": 460.64,
+    "bw_khz": 98,
+    "snr": 6.1,
+    "conf": "Medium",
+    "behavior": "bursty",
+    "suspect": []
+   },
+   {
+    "label": "Two-way radio (UHF)",
+    "mhz": 461.13,
+    "bw_khz": 102,
+    "snr": 6.1,
+    "conf": "Medium",
+    "behavior": "intermittent",
+    "suspect": []
+   },
+   {
+    "label": "Two-way radio (UHF)",
+    "mhz": 462.01,
+    "bw_khz": 98,
+    "snr": 6.1,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Narrow signal in the TV band (RF channel 14)",
+    "mhz": 471.11,
+    "bw_khz": 1863,
+    "snr": 10.8,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Narrow signal in the TV band (RF channel 14)",
+    "mhz": 472.3,
+    "bw_khz": 98,
+    "snr": 6.2,
+    "conf": "Low",
+    "behavior": "bursty",
+    "suspect": []
+   },
+   {
+    "label": "Narrow signal in the TV band (RF channel 14)",
+    "mhz": 473.28,
+    "bw_khz": 98,
+    "snr": 6.7,
+    "conf": "Low",
+    "behavior": "intermittent",
+    "suspect": []
+   },
+   {
+    "label": "Narrow signal in the TV band (RF channel 14)",
+    "mhz": 473.97,
+    "bw_khz": 98,
+    "snr": 6.0,
+    "conf": "Low",
+    "behavior": "intermittent",
+    "suspect": []
+   },
+   {
+    "label": "Narrow signal in the TV band (RF channel 14)",
+    "mhz": 474.46,
+    "bw_khz": 98,
+    "snr": 6.3,
+    "conf": "Low",
+    "behavior": "intermittent",
+    "suspect": []
+   },
+   {
+    "label": "Narrow signal in the TV band (RF channel 14)",
+    "mhz": 475.35,
+    "bw_khz": 686,
+    "snr": 7.3,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 15)",
+    "mhz": 478.94,
+    "bw_khz": 7255,
+    "snr": 26.6,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Narrow signal in the TV band (RF channel 16)",
+    "mhz": 487.12,
+    "bw_khz": 684,
+    "snr": 6.8,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Narrow signal in the TV band (RF channel 17)",
+    "mhz": 488.8,
+    "bw_khz": 2039,
+    "snr": 29.1,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 17)",
+    "mhz": 490.86,
+    "bw_khz": 5882,
+    "snr": 26.3,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Narrow signal in the TV band (RF channel 18)",
+    "mhz": 494.32,
+    "bw_khz": 196,
+    "snr": 11.6,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Narrow signal in the TV band (RF channel 18)",
+    "mhz": 496.25,
+    "bw_khz": 1863,
+    "snr": 26.5,
+    "conf": "Low",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Over-the-air TV station (RF channel 18)",
+    "mhz": 497.45,
+    "bw_khz": 4804,
+    "snr": 23.1,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   }
+  ]
+ },
+ "sweep_20261211_112128_225-285MHz.csv.gz": {
+  "items": [
+   {
+    "label": "Electrical noise from nearby electronics",
+    "mhz": 252.37,
+    "bw_khz": 50818,
+    "snr": 24.5,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   },
+   {
+    "label": "Military aviation radio",
+    "mhz": 280.0,
+    "bw_khz": 99,
+    "snr": 10.6,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Military aviation radio",
+    "mhz": 280.49,
+    "bw_khz": 245,
+    "snr": 7.0,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Military aviation radio",
+    "mhz": 280.92,
+    "bw_khz": 50,
+    "snr": 6.0,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Military aviation radio",
+    "mhz": 281.11,
+    "bw_khz": 50,
+    "snr": 8.1,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Military aviation radio",
+    "mhz": 281.66,
+    "bw_khz": 50,
+    "snr": 8.2,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Military aviation radio",
+    "mhz": 281.97,
+    "bw_khz": 84,
+    "snr": 6.2,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Military aviation radio",
+    "mhz": 282.2,
+    "bw_khz": 50,
+    "snr": 8.0,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Military aviation radio",
+    "mhz": 282.52,
+    "bw_khz": 99,
+    "snr": 6.8,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Electrical noise from nearby electronics",
+    "mhz": 282.65,
+    "bw_khz": 4703,
+    "snr": 8.8,
+    "conf": "Medium",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Military aviation radio",
+    "mhz": 282.77,
+    "bw_khz": 99,
+    "snr": 7.9,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Military aviation radio",
+    "mhz": 283.07,
+    "bw_khz": 99,
+    "snr": 7.4,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Military aviation radio",
+    "mhz": 283.32,
+    "bw_khz": 99,
+    "snr": 8.7,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Military aviation radio",
+    "mhz": 283.62,
+    "bw_khz": 99,
+    "snr": 7.9,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Military aviation radio",
+    "mhz": 283.89,
+    "bw_khz": 50,
+    "snr": 9.0,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Military aviation radio",
+    "mhz": 284.16,
+    "bw_khz": 99,
+    "snr": 8.9,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Military aviation radio",
+    "mhz": 284.45,
+    "bw_khz": 95,
+    "snr": 9.5,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Military aviation radio",
+    "mhz": 284.71,
+    "bw_khz": 99,
+    "snr": 9.4,
+    "conf": "Low",
+    "behavior": null,
+    "suspect": []
+   }
+  ]
+ },
+ "sweep_20261211_112214_280-290MHz.csv.gz": {
+  "items": [
+   {
+    "label": "Electrical noise from nearby electronics",
+    "mhz": 290.0,
+    "bw_khz": 20000,
+    "snr": 20.1,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   }
+  ]
+ },
+ "sweep_20261211_112304_236-247MHz.csv.gz": {
+  "items": [
+   {
+    "label": "Military aviation radio",
+    "mhz": 240.0,
+    "bw_khz": 40,
+    "snr": 34.9,
+    "conf": "Medium",
+    "behavior": null,
+    "suspect": []
+   },
+   {
+    "label": "Electrical noise from nearby electronics",
+    "mhz": 246.0,
+    "bw_khz": 20000,
+    "snr": 28.7,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   }
+  ]
+ },
+ "sweep_20261211_112342_236-247MHz.csv.gz": {
+  "items": [
+   {
+    "label": "Electrical noise from nearby electronics",
+    "mhz": 246.0,
+    "bw_khz": 20000,
+    "snr": 28.3,
+    "conf": "High",
+    "behavior": "continuous",
+    "suspect": []
+   }
+  ]
+ }
+}

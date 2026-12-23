@@ -13,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .engine import Engine
 from .hackrf import SweepParams
+from .listen import AUDIO_RATE
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 
@@ -30,6 +31,13 @@ def create_app(engine: Engine, on_ready=None) -> FastAPI:
             await asyncio.to_thread(engine.stop)
 
     app = FastAPI(title="Spectrum Awareness Dashboard", lifespan=lifespan)
+
+    @app.middleware("http")
+    async def always_revalidate(request, call_next):
+        # Without this, browsers may keep showing an old page or script after an update.
+        response = await call_next(request)
+        response.headers.setdefault("Cache-Control", "no-cache")
+        return response
 
     @app.get("/")
     async def index():
@@ -66,17 +74,53 @@ def create_app(engine: Engine, on_ready=None) -> FastAPI:
         except (ValueError, TypeError) as e:
             raise HTTPException(400, str(e))
         await asyncio.to_thread(engine.source.reconfigure, params)
+        await asyncio.to_thread(engine.stop_listening)   # retuning means "back to sweeping"
         return {"ok": True, "params": params.to_dict()}
 
     @app.post("/api/record")
     async def record(body: dict):
         if body.get("on"):
-            p = engine.source.params
-            label = f"{p.f_min_mhz}-{p.f_max_mhz}MHz" if p else engine.source.name
-            path = engine.recorder.start(label)
+            path = engine.start_recording()
             return {"ok": True, "file": path.name}
         engine.recorder.stop()
         return {"ok": True}
+
+    @app.post("/api/listen")
+    async def listen(body: dict):
+        if not body.get("on"):
+            await asyncio.to_thread(engine.stop_listening)
+            return {"ok": True}
+        try:
+            await asyncio.to_thread(engine.start_listening)
+            if "mhz" in body and engine.listener:
+                engine.listener.select(None if body["mhz"] is None else float(body["mhz"]))
+        except RuntimeError as e:
+            raise HTTPException(409, str(e))
+        except (ValueError, TypeError) as e:
+            raise HTTPException(400, str(e))
+        return {"ok": True, "audio_rate": AUDIO_RATE}
+
+    @app.websocket("/ws/audio")
+    async def ws_audio(sock: WebSocket):
+        """16-bit mono PCM at AUDIO_RATE, 0.1 s per message, while listening."""
+        await sock.accept()
+        listener = engine.listener
+        if listener is None:
+            await sock.close()
+            return
+        q: asyncio.Queue = asyncio.Queue(maxsize=20)
+        listener.clients.add(q)
+        try:
+            while engine.listener is listener:
+                try:
+                    await sock.send_bytes(await asyncio.wait_for(q.get(), timeout=1.0))
+                except asyncio.TimeoutError:
+                    continue
+            await sock.close()
+        except (WebSocketDisconnect, RuntimeError):
+            pass
+        finally:
+            listener.clients.discard(q)
 
     @app.get("/api/spectrum")
     async def spectrum(lo_mhz: float, hi_mhz: float, points: int = 48):

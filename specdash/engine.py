@@ -24,6 +24,7 @@ import numpy as np
 
 from .assembler import Sweep, SweepAssembler
 from .classify import SignalClassifier
+from .listen import Listener
 from .sources import Source
 
 
@@ -50,7 +51,7 @@ class Recorder:
     def active(self) -> bool:
         return self._f is not None
 
-    def start(self, label: str) -> Path:
+    def start(self, label: str, gain: tuple | None = None) -> Path:
         with self._lock:
             if self._f:
                 return self.path
@@ -58,7 +59,8 @@ class Recorder:
             stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
             self.path = self.directory / f"sweep_{stamp}_{label}.csv.gz"
             self._f = gzip.open(self.path, "wt", encoding="utf-8", compresslevel=5)
-            self._f.write(f"# specdash recording v1 {label} started {datetime.now().isoformat()}\n")
+            self._f.write(f"# specdash recording v1 {label} started {datetime.now().isoformat()}"
+                          + (f" gain={gain[0]}/{gain[1]}/{gain[2]}" if gain else "") + "\n")
             self.bytes = 0
             return self.path
 
@@ -107,6 +109,11 @@ class Engine:
         self._pending_meta: dict | None = None
         self._last_publish = 0.0
 
+        self.listener: Listener | None = None
+        self.listen_error = ""
+        self._mode_lock = threading.RLock()   # one sweep <-> listen switch at a time
+        self._can_listen = source.iq_source() is not None
+
         self._loop: asyncio.AbstractEventLoop | None = None
         self._waiters: set[asyncio.Event] = set()
 
@@ -117,13 +124,54 @@ class Engine:
         self.source.start(self._on_line, self._on_restart)
 
     def stop(self) -> None:
-        self.source.stop()
-        self.recorder.stop()
+        with self._mode_lock:
+            if self.listener:
+                self.listener.stop()
+                self.listener = None
+            self.source.stop()
+            self.recorder.stop()
+
+    # -------------------------------------------------------------- listen mode
+    # The HackRF does one job at a time, so listening pauses the sweep and resumes it after.
+
+    def start_listening(self) -> None:
+        with self._mode_lock:
+            if self.listener:
+                return
+            iq = self.source.iq_source()
+            if iq is None:
+                raise RuntimeError("Listening needs the HackRF (with hackrf_transfer installed) or the simulator.")
+            self.listen_error = ""
+            self.source.stop()
+            time.sleep(0.3)  # let USB settle after release
+            self.listener = Listener(iq, self._loop, self._listener_ended)
+            self.listener.start()
+
+    def stop_listening(self, error: str = "") -> None:
+        with self._mode_lock:
+            if not self.listener:
+                return
+            self.listener.stop()
+            self.listener = None
+            self.listen_error = error
+            time.sleep(0.3)
+            self.source.start(self._on_line, self._on_restart)
+
+    def _listener_ended(self, listener: Listener, error: str) -> None:
+        with self._mode_lock:
+            if self.listener is listener:
+                self.stop_listening(error)
 
     # ------------------------------------------------------------ source thread
 
+    def start_recording(self) -> Path:
+        p = self.source.params
+        label = f"{p.f_min_mhz}-{p.f_max_mhz}MHz" if p else self.source.name
+        return self.recorder.start(label, self.source.gain)
+
     def _on_restart(self) -> None:
         self.assembler.reset()
+        self.classifier.gain = self.source.gain   # spur levels are only valid at the gain they were learned at
         self.classifier.reset()
         self.signals = None
         self._pending = None
@@ -216,7 +264,12 @@ class Engine:
             "recording": self.recorder.active,
             "recording_file": self.recorder.path.name if self.recorder.active and self.recorder.path else None,
             "recording_mb": round(self.recorder.bytes / 1e6, 1) if self.recorder.active else 0,
+            "can_listen": self._can_listen,
+            "listen": self.listener.status() if self.listener else None,
+            "listen_error": self.listen_error,
             # optional add-on: only advertised when a local swarm notebook exists
             "swarm_notebook": (Path(__file__).resolve().parent.parent / "swarm" / "data" / "notebook.html").exists(),
         })
+        if self.listener:
+            s["state"], s["stale"] = "listening", False
         return s

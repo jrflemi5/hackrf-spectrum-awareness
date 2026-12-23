@@ -79,6 +79,12 @@ class SweepAssembler:
             out = self._finish_sweep()
 
         if self._grid is None:
+            # A recording can start with leftovers from the previous sweep setting. Those
+            # blocks never come around again, so restart from here if the bin width changes
+            # or another block repeats before the first one does.
+            if self._pending and (bin_hz != self._pending[0][2] or any(r[0] == hz_low for r in self._pending)):
+                self.reset()
+                self._first_low = hz_low
             self._pending.append(rec)
             return out
 

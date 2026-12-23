@@ -107,6 +107,29 @@ def find_combs(avg_db: np.ndarray, min_teeth: int = 8, sigma: float = 0.5) -> li
     return out
 
 
+def find_combs_any_zoom(avg_db: np.ndarray, bin_hz: float, sigma: float = 0.5) -> list[tuple]:
+    """find_combs, plus a second look at ~100 and ~50 kHz steps when zoomed in further than that.
+
+    Zoomed in, each tooth is many bins wide and no longer looks like a sharp peak, so the
+    same noise would come apart into dozens of separate 'signals'. The last item of each
+    result says whether it came from that second look.
+    """
+    out = [(*c, False) for c in find_combs(avg_db, sigma=sigma)]
+    filled = np.where(np.isfinite(avg_db), avg_db, np.nanmedian(avg_db))
+    for step_hz in (100e3, 50e3):
+        f = int(round(step_hz / bin_hz))
+        n = avg_db.size // f if f else 0
+        if f < 2 or n < 45:
+            continue
+        blocks = filled[:n * f].reshape(n, f)
+        coarse = 10 * np.log10(np.mean(10 ** (blocks / 10), axis=1))
+        for i0, i1, sp, teeth in find_combs(coarse, sigma=sigma / math.sqrt(f)):
+            fine = [t * f + int(np.argmax(blocks[t])) for t in teeth]
+            # measure the spacing from the full-resolution peaks; the coarse steps are too coarse
+            out.append((i0 * f, min(avg_db.size, i1 * f), (fine[-1] - fine[0]) / (len(fine) - 1), fine, True))
+    return out
+
+
 # ============================================================== frequency guide
 
 class FrequencyGuide:
@@ -183,6 +206,22 @@ class Detection:
     comb: tuple | None = None   # (tooth spacing Hz, tooth count) for electrical-noise combs
 
 
+def _measure(seg: np.ndarray, floor: np.ndarray, i0: int, start_hz: float, bin_hz: float,
+             thr_db: float) -> Detection:
+    """Center, width and strength of one run of bins (seg must be finite)."""
+    k = int(np.argmax(seg))
+    lin = 10 ** ((seg - seg.max()) / 10)
+    idx = np.arange(i0, i0 + seg.size) + 0.5
+    center = start_hz + float((lin * idx).sum() / lin.sum()) * bin_hz
+    # occupied width: span of bins within 20 dB of the peak (ignores long skirts
+    # on very strong signals), never less than one bin
+    level = max(seg[k] - 20.0, float(floor[k]) + thr_db)
+    occ = np.flatnonzero(seg >= level)
+    width = (occ[-1] - occ[0] + 1) * bin_hz if occ.size else bin_hz
+    return Detection(f=center, bw=width, peak_db=float(seg[k]), snr_db=float(seg[k] - floor[k]),
+                     f_lo=start_hz + i0 * bin_hz, f_hi=start_hz + (i0 + seg.size) * bin_hz)
+
+
 def detect(p: np.ndarray, floor: np.ndarray, start_hz: float, bin_hz: float,
            thr_db: float = 8.0, max_n: int = 300, local_floor: np.ndarray | None = None) -> list[Detection]:
     above = np.isfinite(p) & (p > floor + thr_db)
@@ -205,18 +244,7 @@ def detect(p: np.ndarray, floor: np.ndarray, start_hz: float, bin_hz: float,
         # dips where the noise floor slopes, which would otherwise create phantom blips.
         if local_floor is not None and (i1 - i0) <= 5 and seg[k] < local_floor[i0 + k] + thr_db:
             continue
-        lin = 10 ** ((seg - seg.max()) / 10)
-        idx = np.arange(i0, i1) + 0.5
-        center = start_hz + float((lin * idx).sum() / lin.sum()) * bin_hz
-        # occupied width: span of bins within 20 dB of the peak (ignores long skirts
-        # on very strong signals), never less than one bin
-        level = max(seg[k] - 20.0, float(floor[i0 + k]) + thr_db)
-        occ = np.flatnonzero(seg >= level)
-        width = (occ[-1] - occ[0] + 1) * bin_hz if occ.size else bin_hz
-        out.append(Detection(
-            f=center, bw=width, peak_db=float(seg[k]),
-            snr_db=float(seg[k] - floor[i0 + k]),
-            f_lo=start_hz + i0 * bin_hz, f_hi=start_hz + i1 * bin_hz))
+        out.append(_measure(seg, floor[i0:i1], i0, start_hz, bin_hz, thr_db))
     out.sort(key=lambda d: d.snr_db, reverse=True)
     return out[:max_n]
 
@@ -274,6 +302,7 @@ class SignalClassifier:
     def __init__(self, guide: FrequencyGuide | None = None, thr_db: float = 6.0) -> None:
         self.guide = guide or FrequencyGuide()
         self.thr_db = thr_db
+        self.gain: tuple | None = None   # (lna, vga, amp) of the incoming sweeps, if known
         self.reset()
 
     def reset(self) -> None:
@@ -300,6 +329,7 @@ class SignalClassifier:
         self.bin_hz = 0.0
         self.span = (0.0, 0.0)
         self.t = 0.0
+        self._t_start: float | None = None
 
     # ------------------------------------------------------------------ update
 
@@ -313,6 +343,8 @@ class SignalClassifier:
         self.bin_hz = sweep.bin_hz
         self.span = (sweep.start_hz, sweep.start_hz + p.size * sweep.bin_hz)
         t = self.t = sweep.t
+        if self._t_start is None:
+            self._t_start = t
         self._times.append(t)
         if len(self._times) >= 2 and self._times[-1] > self._times[0]:
             self._rate = (len(self._times) - 1) / (self._times[-1] - self._times[0])
@@ -368,14 +400,17 @@ class SignalClassifier:
         ref = prev_avg_db if prev_avg_db is not None else avg_db
         jump = np.where(p > ref + self.BURST_DB, p, np.nan)
         bursts = detect(jump, self._floor, sweep.start_hz, sweep.bin_hz, max(self.BURST_DB, self.detect_thr + 6))
+        dets = self._split_on_band_edges(dets, avg_db, sweep)
         dets = self._split_on_channel_grid(dets, avg_db, sweep)
 
         # electrical-noise combs: collapse all their teeth into one wide detection
         self._comb_regions = []
-        for i0, i1, sp, teeth in find_combs(avg_db, sigma=self.noise_sigma):  # teeth: bin indices
+        for i0, i1, sp, teeth, smoothed in find_combs_any_zoom(avg_db, sweep.bin_hz, self.noise_sigma):  # teeth: bin indices
             # evenly spaced *stations* on the band's own channel grid are not noise
             fc = sweep.start_hz + (i0 + i1) / 2 * sweep.bin_hz
             e = self.guide.best_by_freq(fc)
+            if smoothed and e and e.get("raster_khz", 0) >= 100:
+                continue   # FM and TV: real stations are wide and evenly spaced too
             if e and e.get("raster_khz"):
                 ratio = sp * sweep.bin_hz / (e["raster_khz"] * 1e3)
                 if ratio >= 0.9 and abs(ratio - round(ratio)) <= 0.1:
@@ -528,10 +563,13 @@ class SignalClassifier:
     CAL_MIN_SWEEPS = 30
 
     def _bg_path(self, grid) -> Path | None:
-        if self.bg_dir is None or grid is None:
+        # A spur's level follows the gain, so a calibration only applies at the gain it was
+        # learned at. Gain unknown (older recordings): nothing is loaded or saved.
+        if self.bg_dir is None or grid is None or self.gain is None:
             return None
         start, bin_hz, n = grid
-        return self.bg_dir / f"background_{int(start)}_{int(round(bin_hz))}_{n}.npz"
+        lna, vga, amp = self.gain
+        return self.bg_dir / f"background_{int(start)}_{int(round(bin_hz))}_{n}_l{lna}_v{vga}_a{int(amp)}.npz"
 
     def _load_background(self, grid):
         path = self._bg_path(grid)
@@ -664,6 +702,33 @@ class SignalClassifier:
         tr.snr_db += 0.3 * (d.snr_db - tr.snr_db)
         tr.last_seen = t
         tr.hits += 1
+
+    def _split_on_band_edges(self, dets: list[Detection], avg_db: np.ndarray, sweep: Sweep) -> list[Detection]:
+        """In wide views, neighboring busy bands run together into one block (TV + FM +
+        aircraft). A block far wider than its service allows is cut at the band edges."""
+        edges = sorted({x for e in self.guide.entries if e.get("overlay") for x in (e["lo_hz"], e["hi_hz"])})
+        bin_hz, out = sweep.bin_hz, []
+        for d in dets:
+            e = self.guide.best_by_freq(d.f)
+            hi = e["bw_khz"][1] * 1e3 if e and "bw_khz" in e else None
+            cuts = [x for x in edges if d.f_lo + bin_hz < x < d.f_hi - bin_hz]
+            if hi is None or not cuts or d.f_hi - d.f_lo <= max(3 * hi, 6 * bin_hz):
+                out.append(d)
+                continue
+            i_lo = int(round((d.f_lo - sweep.start_hz) / bin_hz))
+            i_hi = int(round((d.f_hi - sweep.start_hz) / bin_hz))
+            marks = [i_lo] + [int(round((x - sweep.start_hz) / bin_hz)) for x in cuts] + [i_hi]
+            for a, b in zip(marks[:-1], marks[1:]):
+                if b <= a:
+                    continue
+                seg = np.where(np.isfinite(avg_db[a:b]), avg_db[a:b], self._floor[a:b])
+                k = int(np.argmax(seg))
+                # strongest right at a cut and falling away: the skirt of the band next door
+                if (k == 0 and a != i_lo and avg_db[a - 1] > seg[0]) or \
+                        (k == b - a - 1 and b != i_hi and avg_db[b] > seg[-1]):
+                    continue
+                out.append(_measure(seg, self._floor[a:b], a, sweep.start_hz, bin_hz, self.detect_thr))
+        return out
 
     def _split_on_channel_grid(self, dets: list[Detection], avg_db: np.ndarray, sweep: Sweep) -> list[Detection]:
         """Adjacent TV stations touch, so at ~100 kHz they merge into one wide block.
@@ -830,6 +895,7 @@ class SignalClassifier:
             scored.append((score, e, why))
         scored.sort(key=lambda s: s[0], reverse=True)
 
+        fragment = False
         if local:
             base = scored[0] if scored else (0.5, {}, [])
             score = max(0.9, base[0])
@@ -850,6 +916,26 @@ class SignalClassifier:
                 if seen:
                     label = " + ".join(seen)
 
+            odd = self._width_verdict(tr, e)
+            fragment = bool(odd and odd.get("fragment"))
+            if odd:
+                label, desc, cat = odd["label"], odd["desc"], odd["category"]
+                score = min(score, odd["max_score"])
+                why = [why[0]] + odd["why"]
+            elif e.get("alert_needs_background") and self._maybe_own_spur(tr, beh):
+                return {
+                    "label": f"Possible receiver spur ({e['short']} band)", "category": "unknown",
+                    "confidence": "Low", "score": 0.4,
+                    "desc": "Probably made inside the HackRF itself, but it could be interference. To tell, unscrew "
+                            "the antenna: if this stays, it's the radio. Learn background… does that check for you "
+                            "and hides the radio's own signals from then on.",
+                    "why": ["This radio's own background hasn't been learned for this range and gain.",
+                            "It's weak." if tr.snr_db < 10 else
+                            "It was already here when the sweep started, as the radio's own steady signals are.",
+                            e["note"]],
+                    "alert": None,
+                }
+
         alert = None
         if beh == "slow":   # wide view: confirm on persistence instead of pattern
             confirmed = tr.hits >= 8 and tr.presence() >= 0.5 and tr.snr_db >= 12
@@ -860,7 +946,41 @@ class SignalClassifier:
 
         conf = "High" if score >= 0.8 else "Medium" if score >= 0.55 else "Low"
         return {"label": label, "category": cat, "confidence": conf, "score": round(score, 2),
-                "desc": desc, "why": why, "alert": alert}
+                "desc": desc, "why": why, "alert": alert, "fragment": fragment}
+
+    def _width_verdict(self, tr: Track, e: dict) -> dict | None:
+        """Being in a band isn't enough: a width that service can't have changes the answer."""
+        if tr.band_id or "bw_khz" not in e:
+            return None
+        lo, hi = e["bw_khz"][0] * 1e3, e["bw_khz"][1] * 1e3
+        typ = f"{self._fmt_bw(lo)}–{self._fmt_bw(hi)}"
+        if tr.bw > max(3 * hi, 6 * self.bin_hz):
+            blurred = 2 * self.bin_hz > hi
+            return {
+                "label": f"Broad activity in the {e['short']} band" if e.get("short") else
+                         f"Broad activity ({e['name']})",
+                "category": e["category"] if blurred else "unknown", "max_score": 0.6,
+                "desc": "Energy across a stretch far wider than any single signal of this kind. It's either several "
+                        "signals blended together or electrical noise. Zoom in to tell them apart.",
+                "why": [f"It's ~{self._fmt_bw(tr.bw)} wide; one signal here would be {typ}."],
+            }
+        nar = e.get("narrow")
+        if nar and 2 * self.bin_hz <= nar["below_khz"] * 1e3 and tr.bw < nar["below_khz"] * 1e3:
+            why = [f"It's only ~{self._fmt_bw(tr.bw)} wide; a normal signal of this kind is {typ}."]
+            if self.background is None and abs(tr.f - 20e6 * round(tr.f / 20e6)) <= self.bin_hz:
+                why.append("It sits exactly on a multiple of 20 MHz, where the HackRF's own clock often leaks in.")
+            return {"label": self._fill_name(nar["name"], tr.f), "category": nar["category"], "max_score": 0.4,
+                    "desc": nar["desc"], "why": why, "fragment": True}
+        return None
+
+    def _maybe_own_spur(self, tr: Track, beh: str | None) -> bool:
+        """Could this be the radio itself? Only a learned background can rule that out.
+        A strong signal that shows up later, or comes and goes, isn't spur-like."""
+        if self.background is not None:
+            return False
+        settle = max(10.0, 15 / max(self._rate, 1e-3))
+        from_start = tr.first_seen - (self._t_start or 0.0) <= settle
+        return tr.snr_db < 10 or (from_start and beh not in ("intermittent", "bursty"))
 
     # ---------------------------------------------------------------- snapshot
 
@@ -900,6 +1020,10 @@ class SignalClassifier:
         for it in items:
             if any(k["label"] == it["label"] and k["active"] == it["active"]
                    and it["f_lo"] <= k["f_hi"] and k["f_lo"] <= it["f_hi"] for k in kept):
+                continue
+            # a slice of a station that's already listed
+            if it.get("fragment") and any(k["f_lo"] <= it["f"] <= k["f_hi"] and k["bw"] >= 2 * it["bw"]
+                                          and k["active"] for k in kept):
                 continue
             kept.append(it)
         items = sorted(kept, key=sort_key)[:max_items]

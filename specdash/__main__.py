@@ -121,8 +121,7 @@ def main(argv=None) -> int:
     def on_ready():
         print(f"[+] Dashboard: {url}  (source: {source.name})  Ctrl+C to stop")
         if args.record:
-            p = source.params
-            engine.recorder.start(f"{p.f_min_mhz}-{p.f_max_mhz}MHz" if p else source.name)
+            engine.start_recording()
         if cfg["server"]["open_browser"] and not args.no_browser:
             threading.Thread(target=_open_when_listening, args=(args.host, args.port, url), daemon=True).start()
 

@@ -52,9 +52,10 @@ Every sweep, at full resolution:
 
 Special cases worth knowing:
 
-- **A steady signal in a GPS band raises a "possible interference" alert** once it has been confirmed over several sightings. Real GPS signals sit below the noise floor, so a visible signal there is interference, a faulty device, a jammer, or the radio's own spur (see below).
+- **A signal in a GPS band raises a "possible interference" alert** once it has been confirmed over several sightings. If the receiver background hasn't been learned yet, a weak signal, or a steady one that was there from the start of the sweep, is listed as a *Possible receiver spur* instead, because the HackRF's own spurs look exactly like that. One that appears later, or comes and goes, still raises the alert. Real GPS signals sit below the noise floor, so a visible signal there is interference, a faulty device, a jammer, or the radio's own spur (see below).
 - **Local frequencies** (for example, Gateway tower on 119.9 MHz) get their real names when you zoom in far enough to resolve them.
 - **Electrical noise is called out as such.** A row of evenly spaced peaks under a wide hump is the fingerprint of switching power supplies, LED drivers, chargers and computer clocks, so the panel says "Electrical noise from nearby electronics" rather than inventing a transmitter. On this setup there are two such humps, at 228–250 and 262–280 MHz, with peaks every ~588 kHz. They come in through the antenna and scale linearly with gain, so they're real RF from something nearby, not receiver overload. Peaks that sit on a band's own channel grid (FM's 200 kHz, TV's 6 MHz) are never treated as a comb. Each comb peak has to be resolved, so this needs a zoomed-in view, about 100 kHz bins or finer.
+- **The wrong width rules a service out.** A 200 kHz peak in the TV band is listed as a narrow signal, not a station, and energy much wider than any one signal is listed as *Broad activity*.
 - **Signals the guide doesn't know** are listed as *Unidentified* instead of guessed.
 - **In wide views** (1 MHz bins), narrow signals blur together, and the panel tells you so. Click a signal, then **Zoom in**: the narrower view measures its width and the ID gets sharper.
 
@@ -66,7 +67,7 @@ Every SDR has internal spurs: steady, narrow peaks from its own clocks and mixer
 2. In the **On the air** panel, click **Learn background…**, unscrew the antenna (or fit a 50 Ω terminator), and click **Start**.
 3. After about 10 seconds, reconnect the antenna.
 
-Anything that showed up with the antenna off is saved as a spur for that exact range and bin width (in `calibration\`), and is ignored from then on unless something is at least 6 dB stronger than the spur. Repeat for each range you use regularly.
+Anything that showed up with the antenna off is saved as a spur for that exact range, bin width and gain (in `calibration\`), and is ignored from then on unless something is at least 6 dB stronger than the spur. Repeat for each range and gain setting you use regularly.
 
 The guide is an editable file: `specdash/knowledge/us_frequency_guide.json` (US allocations plus a `local` section for Phoenix-area frequencies). Add an entry and it's used on the next start.
 
@@ -116,12 +117,13 @@ The dashboard opens at <http://127.0.0.1:8050>. Press Ctrl+C in the console to s
 
 ### Using the dashboard
 
-- **On the air** (right panel) lists everything identified, grouped by category: broadcast, cellular, aviation, Wi-Fi and gadgets, and so on. Click a signal to see what it is, why the dashboard thinks so, and how it was measured, and to **Zoom in** on it. Alerts appear at the top in red.
+- **On the air** (right panel) lists everything identified, grouped by category: broadcast, cellular, aviation, Wi-Fi and gadgets, and so on. The list is steadied on purpose: weak signals appear after a few seconds, a signal that stops stays in place marked *quiet now* for 30 seconds, and three or more with the same name fold into one row (click to open it). Alerts show immediately. Click the category chips at the top to show only those categories in the list and on the plot. Click a signal to see what it is, why the dashboard thinks so, and how it was measured, and to **Zoom in** on it. Alerts appear at the top in red.
 - **Signal labels** on the spectrum mark the strongest signals. Hover anywhere to see what's there.
-- **Presets** cover common bands (FM, aircraft VHF, ISM 915, ADS-B, GNSS L1/L2/L5, 2.4 and 5 GHz). Choose one, then **Apply & retune**.
+- **Presets** cover common bands (FM, TV, aircraft VHF, NOAA weather, key fobs, ISM 433/915, ADS-B, GNSS L1/L2/L5, 2.4 and 5 GHz). Choose one, then **Apply & retune**.
 - **Drag across the spectrum** to select a range, then click **Sweep selection**. The bin width is chosen automatically to give about 1,000–4,000 bins.
 - **Hover** to read frequency, live/avg/max dB and the band name.
 - Keys: `Space` pauses the waterfall, `A` auto-scales, `R` resets the traces, `Esc` clears the selection.
+- **Listen** plays NOAA Weather Radio (FM voice around 162.5 MHz). It measures all seven NOAA channels and picks the strongest; you can also choose one. The HackRF can only do one job at a time, so the sweep pauses while you listen and resumes when you stop, retune, or close the page.
 - **Record** writes the raw `hackrf_sweep` lines, gzip-compressed, to `recordings\`. A full-span recording is roughly 30 KB per sweep, so record clips, not whole days, until Phase 3 adds decimated survey logging.
 
 ### Notes on the numbers
@@ -174,6 +176,8 @@ Still stuck? Open an issue and include the output of `.\run.ps1 -Check`.
 ```powershell
 .venv\Scripts\python -m pip install pytest
 .venv\Scripts\python -m pytest -q
+.venv\Scripts\python scripts\evaluate.py                  # run every capture through the classifier, show what changed
+.venv\Scripts\python scripts\evaluate.py --save-baseline  # accept the current results
 ```
 
 ```
@@ -181,11 +185,12 @@ specdash/
   hackrf.py      tool discovery, preflight, parameter validation, child-process hygiene
   sources.py     HackRFSweepSource (supervisor), SimSource, ReplaySource
   assembler.py   hackrf_sweep lines → full sweeps
+  listen.py      Listen mode: raw IQ capture, NOAA Weather Radio receiver, audio streaming
   engine.py      decimation, frame pacing, recorder, fan-out to WebSocket clients
   classify.py    noise floor, detection, tracking, plain-language identification, /api/spectrum summary
   knowledge/     us_frequency_guide.json: the editable frequency guide
   server.py      FastAPI app
-web/             index.html, app.js (canvas rendering, On the air panel), style.css
+web/             index.html, app.js (canvas rendering, On the air panel), airlist.js (keeps that panel steady), style.css
 scripts/         common.ps1: shared checks and plain-English error reporting for setup.ps1 / run.ps1
 ```
 
