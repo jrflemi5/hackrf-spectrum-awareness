@@ -22,7 +22,7 @@ import numpy as np
 
 from . import hackrf
 from .hackrf import SweepParams
-from .listen import HackRFIq, SimFmIq, SimIq
+from .listen import HackRFIq, HopIq, SimBandIq, SimFmIq, SimIq
 
 LineCallback = Callable[[str], None]
 RestartCallback = Callable[[], None]
@@ -129,7 +129,10 @@ class HackRFSweepSource(Source):
     def iq_source(self, rx):
         # hackrf_transfer ships next to hackrf_sweep
         tool = hackrf.find_tool("hackrf_transfer", str(Path(self.tool).parent))
-        return HackRFIq(tool, self.params, self.serial, rx.center_hz) if tool else None
+        if not tool:
+            return None
+        make = lambda rx: HackRFIq(tool, self.params, self.serial, rx)
+        return HopIq(rx, make) if rx.mode == "board" else make(rx)
 
     def status(self) -> dict:
         s = super().status()
@@ -265,6 +268,8 @@ class SimSource(Source):
         self._retune.set()
 
     def iq_source(self, rx):
+        if rx.mode == "board":
+            return HopIq(rx, lambda rx: SimBandIq(rx.center_hz))
         return SimFmIq() if rx.mode == "fm" else SimIq()
 
     def _spectrum(self, f: np.ndarray, t: float, bin_hz: float) -> np.ndarray:

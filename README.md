@@ -126,6 +126,7 @@ The dashboard opens at <http://127.0.0.1:8050>. Press Ctrl+C in the console to s
 - **Listen** plays live audio in the browser:
   - **NOAA Weather Radio** (around 162.5 MHz). It measures all seven NOAA channels and picks the strongest; you can also choose one.
   - **FM stations**, in stereo. Type a frequency, step through the stations the last sweep found with ◀ ▶, or click **Listen** on a station in the list. Station name, call sign, and the song title and artist come from RDS, the data channel stations send next to the audio. Not every station sends titles.
+  - **What's playing on every station** tours the FM stations the sweep found, reading up to eight neighbors at a time, and keeps a board of every station's latest song. A round takes a few minutes. Songs are logged to `logs\fm_songs.csv`. Choose the **FM broadcast** preset and let it sweep for about 15 seconds first. It keeps running with the page closed, until you stop it.
 
   The HackRF can only do one job at a time, so the sweep pauses while you listen and resumes when you stop, retune, or close the page.
 - **Record** writes the raw `hackrf_sweep` lines, gzip-compressed, to `recordings\`. A full-span recording is roughly 30 KB per sweep, so record clips, not whole days, until Phase 3 adds decimated survey logging.
@@ -191,6 +192,7 @@ specdash/
   assembler.py   hackrf_sweep lines → full sweeps
   listen.py      Listen mode: raw IQ capture, NOAA Weather Radio receiver, audio streaming
   fm.py          broadcast FM receiver (stereo)
+  band.py        now-playing board: tours the FM stations reading their RDS, song log
   rds.py         RDS decoder: station name, radio text, song title and artist
   dsp.py         filters shared by the receivers
   engine.py      decimation, frame pacing, recorder, fan-out to WebSocket clients

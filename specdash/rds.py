@@ -56,7 +56,11 @@ class RdsDemod:
         x = np.lib.stride_tricks.sliding_window_view(x, self._lp.size)[::self.m] @ self._lp
         x = np.concatenate([self._mf_tail, x])
         self._mf_tail = x[x.size - self._mf_tail.size:]
-        self._y = np.concatenate([self._y, np.convolve(x, self._mf[::-1], mode="valid")])
+        return self.bits(np.convolve(x, self._mf[::-1], mode="valid"))
+
+    def bits(self, matched: np.ndarray) -> list[int]:
+        """Matched-filter output in, bits out (band.py does the filtering for all stations at once)."""
+        self._y = np.concatenate([self._y, matched])
         return self._slice()
 
     def _slice(self) -> list[int]:
@@ -214,14 +218,21 @@ class RdsDecoder:
         self.text = ""
         self.title = self.artist = ""
         self.songs: deque = deque(maxlen=12)       # {t, title, artist}, newest last
+        self.song_count = 0
+        self.sends_tags = False     # announces title/artist tags
         self._pi_try = None
+        self._plus_group = None     # which group type carries them
+        self.new_visit()
+
+    def new_visit(self) -> None:
+        """Forget half-received pieces after time away; keep what was already understood."""
         self._ps: list = [None] * 4
         self._rt: list = [None] * 16
         self._rt_ab = self._rt_last = None
-        self._plus_group = None     # which group type carries title/artist tags
         self._tags = None
         self._fresh = False         # the text on file is the one now being sent
         self._cycles = 0            # times the text has come round since the tags last changed
+        self.tags_read = self.text_read = False     # since this visit began
 
     def group(self, g: list, now: float | None = None) -> None:
         a, b, c, d = g
@@ -229,7 +240,7 @@ class RdsDecoder:
             if a == self._pi_try and a != self.pi:
                 self.pi = a
             self._pi_try = a
-        if b is None:
+        if b is None or self.pi is None:       # nothing counts until the station's ID has been seen twice
             return
         kind, version_b = b >> 12, b >> 11 & 1
         self.genre = PTY_US[b >> 5 & 31]
@@ -246,6 +257,7 @@ class RdsDecoder:
             self._apply_tags(now)
         elif kind == 3 and not version_b and d == RT_PLUS:
             self._plus_group = b & 31
+            self.sends_tags = True
         elif self._plus_group is not None and b >> 11 == self._plus_group and c is not None and d is not None:
             tags = (b >> 4 & 1, b >> 3 & 1,
                     ((b & 7) << 3 | c >> 13, c >> 7 & 63, c >> 1 & 63),
@@ -273,7 +285,7 @@ class RdsDecoder:
         joined = b"".join(self._rt[: have[-1] + 1])
         if b"\r" in joined or have[-1] == 15 or wrapped:       # ended, full, or gone all the way round
             self.text = "".join(map(_char, joined.split(b"\r")[0])).rstrip()
-            self._fresh = True
+            self._fresh = self.text_read = True
 
     def _apply_tags(self, now: float | None) -> None:
         # Tags are positions in the text ("title = characters 19 to 28"), and at a song change
@@ -289,10 +301,12 @@ class RdsDecoder:
                     return              # these tags belong to some other text: change nothing
                 found[kind] = piece
         song = (found.get(1, ""), found.get(4, "")) if running else ("", "")
+        self.tags_read = True
         if song != (self.title, self.artist):
             self.title, self.artist = song
             if song[0] and (not self.songs or (self.songs[-1]["title"], self.songs[-1]["artist"]) != song):
                 self.songs.append({"t": now if now is not None else time.time(), "title": song[0], "artist": song[1]})
+                self.song_count += 1
 
     def _slice(self, start: int, length: int) -> str | None:
         """The tagged part of the text, or None if the tag plainly doesn't fit it."""

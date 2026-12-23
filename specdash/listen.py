@@ -3,6 +3,7 @@
     hackrf_transfer (2 Msps, 8-bit IQ on stdout)  or  a simulated transmitter
         -> NoaaReceiver: measure all 7 NOAA channels, demodulate one -> 25 kHz mono audio
            FmReceiver (fm.py): one broadcast station -> 50 kHz stereo audio + RDS text
+           BandReceiver (band.py): hops across the FM band reading every station's RDS, no audio
         -> Listener: fan-out to browsers (/ws/audio), status for the UI
 
 hackrf_sweep only reports power, so there is no audio in it; that's why this needs the
@@ -15,6 +16,7 @@ from __future__ import annotations
 import asyncio
 import collections
 import math
+import queue
 import subprocess
 import threading
 import time
@@ -180,12 +182,20 @@ class StdoutFix:
 # ================================================================== IQ sources
 
 class HackRFIq:
-    """hackrf_transfer as a supervised child process, streaming to a pipe."""
+    """hackrf_transfer as a supervised child process, streaming to a pipe.
 
-    def __init__(self, tool: str, params: SweepParams, serial: str = "", center_hz: int = CENTER_HZ) -> None:
-        self.tool, self.params, self.serial, self.center_hz = tool, params, serial, center_hz
+    A separate thread empties the pipe: the HackRF has only a few hundredths of a second of
+    slack before it starts losing samples, less than a block of processing can take.
+    """
+
+    QUEUE_S = 3.0
+
+    def __init__(self, tool: str, params: SweepParams, serial: str = "", rx=None) -> None:
+        self.tool, self.params, self.serial = tool, params, serial
+        self.center_hz = (rx or NoaaReceiver).center_hz
         self.stderr_tail: collections.deque[str] = collections.deque(maxlen=20)
         self.proc: subprocess.Popen | None = None
+        self.loss_pct = 0.0            # samples that never got processed, over the last ~10 s
 
     def command(self) -> list[str]:
         p = self.params
@@ -202,15 +212,44 @@ class HackRFIq:
         if stop.is_set():     # stop() may have run before the process existed
             self.close()
             return
-        fix, buf = StdoutFix(), bytearray()
+        q: queue.Queue = queue.Queue(maxsize=max(4, int(self.QUEUE_S * FS / BLOCK)))
+        threading.Thread(target=self._read, args=(proc, q, stop), name="iq-reader", daemon=True).start()
+        while not stop.is_set():
+            try:
+                data = q.get(timeout=0.5)
+            except queue.Empty:
+                continue
+            if data is None:
+                return
+            yield np.frombuffer(data, dtype=np.int8)
+
+    def _read(self, proc, q: queue.Queue, stop: threading.Event) -> None:
+        fix, buf, size = StdoutFix(), bytearray(), 2 * BLOCK
+        t0, got = None, 0
         while not stop.is_set():
             data = proc.stdout.read(1 << 18)
             if not data:
-                return
+                break
             buf += fix(data)
-            while len(buf) >= 2 * BLOCK:
-                yield np.frombuffer(bytes(buf[:2 * BLOCK]), dtype=np.int8)
-                del buf[:2 * BLOCK]
+            while len(buf) >= size:
+                try:
+                    q.put_nowait(bytes(memoryview(buf)[:size]))
+                    got += BLOCK
+                except queue.Full:
+                    pass                 # can't keep up: lose this block, not the radio
+                del buf[:size]
+            now = time.time()
+            if t0 is None and got:
+                t0, got = now, 0         # start the clock once data flows
+            elif t0 is not None and now - t0 >= 10:
+                self.loss_pct = round(max(0.0, 100 * (1 - got / FS / (now - t0))), 1)
+                t0, got = now, 0
+        while not stop.is_set():
+            try:
+                q.put(None, timeout=0.5)
+                return
+            except queue.Full:
+                continue
 
     def _drain(self, proc) -> None:
         for line in proc.stderr:
@@ -256,11 +295,45 @@ class SimIq:
         pass
 
 
+def rds_groups(pi: int, name: str, title: str, artist: str, flag: int = 0) -> list[list[int]]:
+    """One round of everything a simulated station sends: name, text, and title/artist tags."""
+    text = f"{artist} - {title}\r"
+    text += " " * (-len(text) % 4)
+    name = f"{name:<8.8}"
+    pty, pair = 9 << 5, lambda s: ord(s[0]) << 8 | ord(s[1])
+    out = [[pi, pty | i, 0xE0E0, pair(name[2 * i:])] for i in range(4)]
+    out += [[pi, 2 << 12 | flag << 4 | pty | i, pair(text[4 * i:]), pair(text[4 * i + 2:])] for i in range(len(text) // 4)]
+    out.append([pi, 3 << 12 | pty | 11 << 1, 0, RT_PLUS])
+    out.append([pi, 11 << 12 | pty | flag << 4 | 1 << 3,
+                1 << 13 | (len(artist) + 3) << 7 | (len(title) - 1) << 1,          # title
+                4 << 11 | 0 << 5 | (len(artist) - 1)])                              # artist
+    return out
+
+
+def rds_wave(groups: list[list[int]], samples: int | None = None) -> np.ndarray:
+    """The 57 kHz subcarrier's baseband at MPX_RATE, as a seamless loop."""
+    bits = [encode_block(v, i) >> k & 1 for g in groups for i, v in enumerate(g) for k in range(25, -1, -1)]
+    if sum(bits) % 2:
+        bits = bits * 2                                # an even number of ones, so the loop closes cleanly
+        samples = samples and samples * 2
+    level = np.cumsum(bits) % 2 * 2.0 - 1              # differential coding
+    n = samples or int(round(len(bits) * MPX_RATE / BITRATE))
+    t = np.arange(n) * len(bits) / n
+    k = np.minimum(t.astype(int), len(bits) - 1)
+    x = level[k] * np.where(t - k < 0.5, 1.0, -1.0)    # each bit is a + then a - (or the reverse)
+    return np.convolve(np.concatenate([x[-200:], x, x[:200]]), lowpass(2400, MPX_RATE, 401), mode="valid").astype(np.float32)
+
+
+def sim_pi(call: str) -> int:
+    a, b, c = (ord(ch) - 65 for ch in call[1:])
+    return 0x1000 + a * 676 + b * 26 + c
+
+
 class SimFmIq:
     """A pretend stereo FM station with RDS: a different note in each ear, and a song title."""
 
     stderr_tail: tuple = ()
-    PI = 0x1000 + (ord("S") - 65) * 676 + (ord("I") - 65) * 26 + (ord("M") - 65)     # KSIM
+    PI = sim_pi("KSIM")
     SONGS = (("Two Notes", "The Simulators"), ("Two More Notes", "The Simulators"))
     LEFT_HZ, RIGHT_HZ = 440.0, 660.0
 
@@ -269,38 +342,11 @@ class SimFmIq:
 
     @classmethod
     def groups(cls, song: int) -> list[list[int]]:
-        """One round of everything the station sends during a song."""
-        title, artist = cls.SONGS[song]
-        text = f"{artist} - {title}\r"
-        text += " " * (-len(text) % 4)
-        pty, w = 9 << 5, lambda s: ord(s[0]) << 8 | ord(s[1])
-        out = []
-        for i in range(4):
-            out.append([cls.PI, pty | i, 0xE0E0, w("KSIM FM "[2 * i:2 * i + 2])])
-        for i in range(len(text) // 4):
-            out.append([cls.PI, 2 << 12 | (song & 1) << 4 | pty | i, w(text[4 * i:]), w(text[4 * i + 2:])])
-        out.append([cls.PI, 3 << 12 | pty | 11 << 1, 0, RT_PLUS])
-        start = len(artist) + 3
-        tag = (1 << 13 & 0xFFFF) | start << 7 | (len(title) - 1) << 1              # title
-        out.append([cls.PI, 11 << 12 | pty | (song & 1) << 4 | 1 << 3, tag,
-                    4 << 11 | 0 << 5 | (len(artist) - 1)])                         # artist
-        return out
-
-    def _rds_wave(self, song: int) -> np.ndarray:
-        """The 57 kHz subcarrier's baseband at MPX_RATE, a whole number of rounds long."""
-        bits = [encode_block(v, i) >> k & 1 for g in self.groups(song) for i, v in enumerate(g) for k in range(25, -1, -1)]
-        bits = bits * 2                                    # even number of ones, so the loop closes cleanly
-        level = np.cumsum(bits) % 2 * 2.0 - 1              # differential coding
-        n = int(round(len(bits) * MPX_RATE / BITRATE))
-        t = np.arange(n) * BITRATE / MPX_RATE
-        k = np.minimum(t.astype(int), len(bits) - 1)
-        x = level[k] * np.where(t - k < 0.5, 1.0, -1.0)    # each bit is a + then a - (or the reverse)
-        h = lowpass(2400, MPX_RATE, 401)
-        return np.convolve(np.concatenate([x[-200:], x, x[:200]]), h, mode="valid").astype(np.float32)
+        return rds_groups(cls.PI, "KSIM FM", *cls.SONGS[song], flag=song & 1)
 
     def blocks(self, stop: threading.Event):
         rng = np.random.default_rng(6)
-        waves = [self._rds_wave(i) for i in range(len(self.SONGS))]
+        waves = [rds_wave(self.groups(i)) for i in range(len(self.SONGS))]
         m, up, n, ph, last = BLOCK // 8, 8, 0, 0.0, 0.0
         t0 = time.time()
         while not stop.is_set():
@@ -325,6 +371,113 @@ class SimFmIq:
 
     def close(self) -> None:
         pass
+
+
+class SimBandIq:
+    """A pretend FM band: several stations, each with its own song. A 1.4 s loop, built once per stop."""
+
+    stderr_tail: tuple = ()
+    STATIONS = (   # MHz, dB below the strongest, call sign, title, artist
+        (88.9, 20, "KEDG", "Bottom of the Dial", "Band Edge"),
+        (92.1, 12, "KJAZ", "Blue Wave", "The Carriers"),
+        (97.5, 0, "KSIM", "Two Notes", "The Simulators"),
+        (100.5, 6, "KROK", "Sideband", "The Harmonics"),
+        (101.3, 10, "KNXT", "Next Door", "The Neighbors"),
+        (107.3, 20, "KTOP", "Top of the Dial", "Band Edge"),
+    )                      # the same frequencies the simulated sweep shows
+    LOOP_BLOCKS = 14       # 1.4 s holds 16 RDS groups (within 0.1% of the real bit rate)
+
+    def __init__(self, center_hz: int, realtime: bool = True, noise: float = 1.0, stations=None) -> None:
+        self.center_hz, self.realtime, self.noise = center_hz, realtime, noise
+        self.stations = stations or self.STATIONS
+
+    def _phase(self, i: int, call: str, title: str, artist: str) -> np.ndarray:
+        n = self.LOOP_BLOCKS * MPX_RATE // 10
+        groups = rds_groups(sim_pi(call), call, title, artist)
+        filler = [sim_pi(call), 0, 0xE0E0, ord(call[0]) << 8 | ord(call[1])]
+        groups = groups[:16] + [list(filler) for _ in range(16 - len(groups))]
+        ones = lambda: sum(bin(encode_block(v, j)).count("1") for g in groups for j, v in enumerate(g))
+        for spare in (0xE0E0, 0xE0E1, 0xE0E3):             # an even number of ones closes the loop
+            groups[0][2] = spare
+            if ones() % 2 == 0:
+                break
+        wave = rds_wave(groups, n)[:n]
+        t = np.arange(n) / MPX_RATE
+        mpx = 0.6 * np.sin(2 * np.pi * (300 + 50 * i) * t) + 0.09 * np.sin(2 * np.pi * 19_000 * t) \
+            + 0.05 * wave * np.cos(2 * np.pi * 57_000 * t)
+        return 2 * np.pi * 75_000 / MPX_RATE * np.cumsum(mpx)
+
+    def blocks(self, stop: threading.Event):
+        rng = np.random.default_rng(8)
+        size, up = self.LOOP_BLOCKS * BLOCK, FS // MPX_RATE
+        z = (self.noise * (rng.normal(size=size) + 1j * rng.normal(size=size))).astype(np.complex64)
+        n = np.arange(size)
+        for i, (mhz, down_db, *song) in enumerate(self.stations):
+            f = round(mhz * 1e6) - self.center_hz
+            if abs(f) > 0.95e6:
+                continue
+            ph = self._phase(i, *song)
+            fine = np.interp((n + 1) / up, np.arange(ph.size + 1), np.concatenate([[0.0], ph]))
+            z += (50 * 10 ** (-down_db / 20) * np.exp(1j * (fine + 2 * np.pi * f / FS * n))).astype(np.complex64)
+        raw = np.empty(2 * size, np.int8)
+        raw[0::2], raw[1::2] = np.round(np.clip(z.real, -127, 127)), np.round(np.clip(z.imag, -127, 127))
+        raw, i, t0 = raw.reshape(self.LOOP_BLOCKS, -1), 0, time.time()
+        while not stop.is_set():
+            yield raw[i % self.LOOP_BLOCKS]
+            i += 1
+            if self.realtime:
+                stop.wait(max(0.0, t0 + i * BLOCK / FS - time.time()))
+
+    def close(self) -> None:
+        pass
+
+
+class HopIq:
+    """Runs one capture after another, wherever the receiver wants to go next."""
+
+    SETTLE_S = 0.3         # let USB settle between captures
+    MAX_FAILS = 4
+
+    def __init__(self, rx, make_iq) -> None:
+        self.rx, self.make_iq = rx, make_iq
+        self._iq = None
+        self._hop = threading.Event()
+
+    @property
+    def stderr_tail(self):
+        return self._iq.stderr_tail if self._iq else ()
+
+    @property
+    def loss_pct(self) -> float:
+        return getattr(self._iq, "loss_pct", 0.0)
+
+    def blocks(self, stop: threading.Event):
+        fails = 0
+        while not stop.is_set():
+            self.rx.next_stop()
+            self._hop = hop = threading.Event()
+            self._iq = iq = self.make_iq(self.rx)
+            if stop.is_set():
+                return
+            got = False
+            try:
+                for raw in iq.blocks(hop):
+                    got = True
+                    yield raw                      # the receiver has processed it once we're back
+                    if stop.is_set() or self.rx.stop_done():
+                        break
+            finally:
+                hop.set()
+                iq.close()
+            fails = 0 if got else fails + 1
+            if fails >= self.MAX_FAILS:
+                return
+            stop.wait(self.SETTLE_S * (1 + 2 * fails))
+
+    def close(self) -> None:
+        self._hop.set()
+        if self._iq:
+            self._iq.close()
 
 
 # ==================================================================== listener
@@ -355,14 +508,15 @@ class Listener:
             self._thread.join(timeout=8)
 
     def status(self) -> dict:
-        return {"state": self.state, "message": self.message, "mode": self.rx.mode, **self.rx.status()}
+        return {"state": self.state, "message": self.message, "mode": self.rx.mode,
+                "loss_pct": getattr(self.iq, "loss_pct", 0.0), **self.rx.status()}
 
     # ------------------------------------------------------------- internals
 
     def _watch(self) -> None:
         while not self._stop.wait(0.5):
             now = time.time()
-            if self.clients:
+            if self.clients or not getattr(self.rx, "NEEDS_LISTENER", True):
                 self._last_client = now
             if now - self._last_data > self.STALL_S:
                 self._finish("The HackRF stopped sending data.")

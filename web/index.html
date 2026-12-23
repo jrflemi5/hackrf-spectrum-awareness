@@ -95,6 +95,7 @@
         <button id="fm-next" title="Next station heard in the last sweep" aria-label="Next station">▶</button>
         <button id="fm-play" class="primary">Play</button>
       </div>
+      <button id="board-go">♪ What's playing on every station</button>
       <div id="listen-on" hidden>
         <div id="fm-card" hidden>
           <div class="fm-top"><b id="fm-name"></b><span id="fm-tags"></span></div>
@@ -137,6 +138,19 @@
   </aside>
 
   <div class="plots">
+    <div id="board" hidden>
+      <div class="board-head">
+        <h2>Now playing on FM</h2>
+        <span id="board-sum" aria-live="polite"></span>
+        <span id="board-pos"></span>
+        <a id="board-log" href="/api/songs.csv" hidden>Download song log</a>
+      </div>
+      <p id="board-warn" class="note" hidden></p>
+      <div class="board-scroll"><table>
+        <thead><tr><th>MHz</th><th>Station</th><th>Now playing</th><th>First heard</th><th>Checked</th><th></th></tr></thead>
+        <tbody id="board-rows"></tbody>
+      </table></div>
+    </div>
     <div class="spec-wrap">
       <canvas id="spec"></canvas>
       <div id="readout" hidden></div>

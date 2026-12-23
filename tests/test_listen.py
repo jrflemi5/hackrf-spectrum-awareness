@@ -5,10 +5,12 @@ import time
 import numpy as np
 import pytest
 
+from specdash.band import ALL_FM, USABLE, BandReceiver, SongLog, plan_stops
+from specdash.dsp import lowpass
 from specdash.engine import Engine
 from specdash.fm import FmReceiver
 from specdash.hackrf import SweepParams
-from specdash.listen import HackRFIq, Listener, NoaaReceiver, SimFmIq, SimIq, StdoutFix
+from specdash.listen import HackRFIq, HopIq, Listener, NoaaReceiver, SimBandIq, SimFmIq, SimIq, StdoutFix, rds_wave
 from specdash.rds import BlockSync, RdsDecoder, call_sign, encode_block
 from specdash.sources import SimSource
 
@@ -222,4 +224,130 @@ def test_changing_station_does_not_restart_the_sweep(tmp_path):
     with pytest.raises(ValueError):
         eng.start_listening("fm", 162.55)
     assert eng.listener.rx.mode == "noaa"              # a bad request changes nothing
+    eng.stop()
+
+
+# ------------------------------------------------------------- the now-playing board
+
+DIAL = (   # both band edges, and a weak station right beside a strong one
+    (88.1, 20, "KEDG", "Bottom of the Dial", "Band Edge"),
+    (91.5, 12, "KJAZ", "Blue Wave", "The Carriers"),
+    (98.7, 0, "KSIM", "Two Notes", "The Simulators"),
+    (99.1, 24, "KWEE", "Quiet Neighbor", "Weak Signal"),
+    (107.9, 20, "KTOP", "Top of the Dial", "Band Edge"),
+)
+
+
+def _tour(rx, seconds):
+    """Drive the receiver through its stops without waiting for real time."""
+    it, stop = HopIq(rx, lambda r: SimBandIq(r.center_hz, realtime=False, stations=DIAL)), threading.Event()
+    it.SETTLE_S = 0
+    for i, raw in enumerate(it.blocks(stop)):
+        assert rx.process(raw) is None
+        if i >= seconds * 10:
+            stop.set()
+
+
+def test_board_reads_every_station(tmp_path):
+    log = SongLog(tmp_path / "logs" / "songs.csv")
+    rx = BandReceiver([s[0] for s in DIAL], log)
+    _tour(rx, 45)
+    st = rx.status()
+    got = {r["mhz"]: (r["call_sign"], r["title"], r["artist"]) for r in st["stations"]}
+    assert got == {s[0]: s[2:] for s in DIAL}      # everything, and no ghosts
+    assert st["laps"] >= 1                                       # and it moves on once it has the songs
+    rows = log.path.read_text(encoding="utf-8-sig").splitlines()
+    assert rows[0] == "time,mhz,station,title,artist" and len(rows) == 1 + len(DIAL)
+    assert any(r.endswith("98.7,KSIM,Two Notes,The Simulators") for r in rows)
+
+
+def test_stops_cover_every_station_without_waste():
+    assert plan_stops([98.7, 99.1, 99.9, 101.5]) == [(99.4, [98.7, 99.1, 99.9]), (102.2, [101.5])]
+    stops = plan_stops(ALL_FM)
+    assert [m for _, here in stops for m in here] == ALL_FM and len(stops) == 13
+    for center, here in stops:
+        assert all(round(m - center, 1) in USABLE for m in here)
+
+
+def test_loud_stereo_music_does_not_hide_the_data():
+    """Full-deviation stereo audio, as real stations send it."""
+    fs, n = 250_000, 250_000 * 8
+    rng, lp = np.random.default_rng(3), lowpass(15e3, fs, 301)
+    left, right = (np.clip(x / x.std() * 0.4, -1, 1) for x in
+                   (np.convolve(rng.normal(size=n), lp, "same") for _ in range(2)))
+    t, wave = np.arange(n) / fs, rds_wave(SimFmIq.groups(0))
+    mpx = (0.425 * (left + right) + 0.425 * (left - right) * np.sin(2 * np.pi * 38_000 * t)
+           + 0.09 * np.sin(2 * np.pi * 19_000 * t) + 0.05 * wave[np.arange(n) % wave.size] * np.cos(2 * np.pi * 57_000 * t))
+    phase = np.concatenate([[0], 2 * np.pi * 75_000 / fs * np.cumsum(mpx)])
+    rx = BandReceiver([98.7])
+    rx.next_stop()
+    for i in range(80):
+        k = np.arange(i * 200_000, (i + 1) * 200_000)
+        z = 60 * np.exp(1j * (np.interp((k + 1) / 8, np.arange(n + 1), phase) - 2 * np.pi * 0.7e6 / 2e6 * k))
+        raw = np.empty(400_000, np.int8)
+        raw[0::2], raw[1::2] = np.round(z.real), np.round(z.imag)
+        rx.process(raw)
+    (row,) = rx.status()["stations"]
+    assert row["mhz"] == 98.7 and row["title"] == "Two Notes" and row["good_pct"] > 90
+
+
+def test_tour_gives_up_when_the_radio_will_not_start():
+    class Dead:
+        stderr_tail = ("hackrf_open() failed: HackRF not found (-5)",)
+        def blocks(self, stop):
+            return iter(())
+        def close(self):
+            pass
+    ended = []
+    rx = BandReceiver([98.7])
+    iq = HopIq(rx, lambda r: Dead())
+    iq.SETTLE_S = 0.01
+    lis = Listener(iq, None, lambda l, err: ended.append(err), rx)
+    lis.start()
+    end = time.time() + 5
+    while not ended and time.time() < end:
+        time.sleep(0.02)
+    assert ended and "HackRF not found" in ended[0]
+
+
+def test_song_log_skips_repeats_and_defuses_formulas(tmp_path):
+    log, rds = SongLog(tmp_path / "s.csv"), RdsDecoder()
+    rds.pi = SimFmIq.PI
+    log.add(1000, 98.7, rds, "=HYPERLINK(1)", "A")
+    log.add(1100, 103.5, rds, "=HYPERLINK(1)", "A")        # a relay of the same station
+    log.add(9000, 98.7, rds, "=HYPERLINK(1)", "A")         # played again hours later
+    rows = log.path.read_text(encoding="utf-8-sig").splitlines()[1:]
+    assert len(rows) == 2 and all(",'=HYPERLINK" in r for r in rows)
+
+
+def test_board_tours_the_stations_the_sweep_found(tmp_path):
+    eng = Engine(SimSource(SweepParams(88, 108, 50_000)), recordings_dir=tmp_path / "rec")
+    eng.signals = {"items": [
+        {"label": "FM radio station 98.7 FM", "confidence": "High", "snr_db": 40},
+        {"label": "Possible weak station near 90.3 FM", "confidence": "Low", "snr_db": 13},
+        {"label": "Possible weak station near 90.1 FM", "confidence": "Low", "snr_db": 7},      # a sideband, most likely
+        {"label": "Broad activity in the FM radio band", "confidence": "Medium", "snr_db": 30}]}
+    assert eng.fm_stations() == [90.3, 98.7]
+    eng.start_listening("board")
+    assert eng.listener.rx.stops == [(91.0, [90.3]), (99.4, [98.7])]
+    eng.stop()
+
+
+def test_unreadable_station_keeps_its_row():
+    rx = BandReceiver([98.7, 104.3])                  # nothing is on 104.3
+    _tour(rx, 40)
+    rows = {r["mhz"]: r for r in rx.status()["stations"]}
+    assert rows[98.7]["title"] == "Two Notes"
+    assert rows[104.3]["pi"] is None and not rows[104.3]["title"] and not rows[104.3]["genre"]
+
+
+def test_listen_api_answers_for_every_mode(tmp_path):
+    import asyncio
+    from specdash.server import create_app
+    eng = Engine(SimSource(SweepParams(88, 108, 100_000)), recordings_dir=tmp_path / "rec")
+    route = next(r for r in create_app(eng).routes if getattr(r, "path", "") == "/api/listen")
+    for body, rate, ch in (({"on": True, "mode": "noaa"}, 25_000, 1), ({"on": True, "mode": "fm", "mhz": 98.7}, 50_000, 2),
+                           ({"on": True, "mode": "board"}, None, None)):
+        got = asyncio.run(route.endpoint(body))
+        assert (got["audio_rate"], got["channels"]) == (rate, ch)
     eng.stop()

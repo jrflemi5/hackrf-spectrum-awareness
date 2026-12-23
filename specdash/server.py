@@ -101,6 +101,12 @@ def create_app(engine: Engine, on_ready=None) -> FastAPI:
             raise HTTPException(409, engine.listen_error or "Listening stopped right away.")
         return {"ok": True, "audio_rate": listener.rx.AUDIO_RATE, "channels": listener.rx.CHANNELS}
 
+    @app.get("/api/songs.csv")
+    async def songs():
+        if not engine.song_log.path.exists():
+            raise HTTPException(404, "No songs logged yet.")
+        return FileResponse(engine.song_log.path, media_type="text/csv", filename="fm_songs.csv")
+
     @app.websocket("/ws/audio")
     async def ws_audio(sock: WebSocket):
         """16-bit PCM (rate and channels as /api/listen returned them), 0.1 s per message."""

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import gzip
+import re
 import struct
 import threading
 import time
@@ -24,6 +25,7 @@ import numpy as np
 
 from .assembler import Sweep, SweepAssembler
 from .classify import SignalClassifier
+from .band import BandReceiver, SongLog
 from .fm import FmReceiver
 from .listen import Listener, NoaaReceiver
 from .sources import Source
@@ -112,6 +114,8 @@ class Engine:
 
         self.listener: Listener | None = None
         self.listen_error = ""
+        self.song_log = SongLog(recordings_dir.parent / "logs" / (
+            "fm_songs.csv" if source.name == "hackrf" else "fm_songs_simulated.csv"))
         self._mode_lock = threading.RLock()   # one sweep <-> listen switch at a time
         self._can_listen = source.iq_source(NoaaReceiver()) is not None
 
@@ -135,6 +139,15 @@ class Engine:
     # -------------------------------------------------------------- listen mode
     # The HackRF does one job at a time, so listening pauses the sweep and resumes it after.
 
+    def fm_stations(self) -> list[float]:
+        """FM frequencies the current sweep has identified."""
+        out = set()
+        for it in (self.signals or {}).get("items", []):
+            m = re.match(r"(?:FM radio station|Possible weak station near) (\d+\.\d) FM$", it["label"])
+            if m and (it["confidence"] != "Low" or it["snr_db"] >= 12):
+                out.add(float(m.group(1)))
+        return sorted(out)
+
     def start_listening(self, mode: str = "noaa", mhz: float | None = None) -> None:
         """mhz: the FM station, or a NOAA channel (None = whichever is strongest)."""
         with self._mode_lock:
@@ -151,8 +164,12 @@ class Engine:
                 rx = FmReceiver(mhz)
                 if now and now.mode == "fm" and now.mhz == rx.mhz:
                     return
+            elif mode == "board":
+                if now and now.mode == "board":
+                    return
+                rx = BandReceiver(self.fm_stations(), self.song_log)
             else:
-                raise ValueError("mode must be 'noaa' or 'fm'")
+                raise ValueError("mode must be 'noaa', 'fm' or 'board'")
             iq = self.source.iq_source(rx)
             if iq is None:
                 raise RuntimeError("Listening needs the HackRF (with hackrf_transfer installed) or the simulator.")
